@@ -18,15 +18,16 @@ Documento para retomar el trabajo en una conversación nueva. Léelo entero ante
 - Tras cada cambio: comprobar con capturas (Playwright, 390×844) y con el bot de pruebas; después publicar en `main` y decir qué versión (`v0.N`) deben ver en el menú.
 - Nada de botones abajo para volver: **"← Volver" arriba** y **✕ arriba** en las ventanas.
 
-## El juego hoy (v0.48)
+## El juego hoy (v0.49)
 
 - **Héroes** (Ataque y Protección iguales para todos; cambia el especial, siempre con 2 o más tipos de cara):
   - Caballero · Furia: vacía, vacía, Furia 1, Furia 1, Furia 2, Rayo 2.
-  - Clériga · Fe: vacía, Luz 2, Castigo 2, Castigo 2, Castigo 3, Aturdir.
+  - **Clériga (con sus propios tres dados, `atkF`/`defF`)**: Ataque Golpe 1, Golpe 2, Juicio 1, Juicio 1, Juicio 2, vacía (Golpe). Protección Escudo 1, Luz 1 y cuatro vacías (2 Escudo, 2 Luz). Fe: Bendición 1, Bendición 1, Bendición 2, Penitencia, Penitencia, vacía (Bendición). Juicio X: el doble contra quien te va a atacar. Bendición X: +X al dado de Protección este turno. Penitencia: tu ataque hace el doble y el turno siguiente no tiras el dado especial.
   - Pícara · Trucos: vacía, Marcar 1, Marcar 2, Humo, Humo, Robar 3.
   - Piromante · Fuego: vacía, Fuego 1, Fuego 2, Fuego 3, Explosión 1, Debilitar 2.
   - Doctor de la Plaga · Peste (desde el principio): vacía, Veneno 1, Veneno 2, Nube tóxica 1, Contagio, Antídoto 2.
 - **Vida (v0.40, combates más cortos)**: en partidas nuevas (`run.hpv`) los enemigos tienen un 30% menos de vida (mínimo 3, en `makeEnemy`). Héroes: Caballero 17, Clériga 15, Pícara 13, Piromante 13, Doctor 12. Curaciones fijas y vida de evoluciones, un 25% menos. La hoguera cura toda la vida (en dificultad 2, el 60%); la Manzana dorada da +2 de vida máxima al dormir. Con el bot: unos 4 turnos por combate (antes 5,6) y dificultad parecida.
+- **Caras vacías**: tienen un tipo escondido (F(tipo, 0)); al mejorar caras se ven medio transparentes con su tipo a 0 (`ghost`). «Auto» usa siempre todos los dados.
 - **Caras**: Rayo X = tus golpes de este turno pegan X veces (la forja sube los golpes). Castigo (daño que atraviesa), Aturdir (cancela su dado, a cualquier enemigo, jefes incluidos), Debilitar X, Marcar X (+X a cada golpe que reciba; se acumula y baja 1 cada turno), Humo (ese enemigo no te puede atacar este turno; sus otros efectos sí), Esquivar y Rapidez existen pero ahora no las lleva nadie, Robar X (le quitas hasta X de protección y te la quedas; si no tiene, nada), Contagio (su veneno pasa a los demás), Antídoto X. Las caras sin número (`nonum`) y el Rayo (`fixed`) no cambian con parejas ni tríos y no se pueden mejorar (`upF`).
 - Cada héroe con 3 dados: Ataque, Protección y Especial. Evolucionan al vencer a los jefes de los pisos 1 y 2 (2 caminos cada vez); cada evolución tiene su skin 3D (variantes del héroe base) y la pantalla muestra cómo cambian los dados; las caras se tocan para ver qué hacen y se elige con el botón «Elegir».
 - **Dos mazmorras** (`DUNGEONS`): al pulsar Nueva partida se elige mazmorra. **La Mazmorra** (Cripta, Cuevas, Abismo) y **La Torre del Hechicero** (Biblioteca, Laboratorio y Cima; completa). Ganar La Mazmorra desbloquea la Torre y **La Mazmorra en Dificultad 2** para todos los héroes (`localStorage` `mazmorra_prog`). Truco de pruebas: tocar 5 veces el número de versión lo desbloquea todo. `FLOORS` y `THEMES` cambian según la mazmorra (`setDungeon`); la partida guarda `dg` y `diff`.

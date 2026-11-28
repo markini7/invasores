@@ -351,6 +351,7 @@ canvas.px3d{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
 .bcard{display:flex;flex-direction:column;gap:8px}
 .bc-h{display:flex;align-items:center;gap:10px}
 .bc-h small{font-size:7px;line-height:1.5}
+.fc.ghost{opacity:.4}
 </style>
 </head>
 <body>
@@ -641,6 +642,9 @@ const ICO = {
   hielo: ['c..c..c', '.c.c.c.', '..ccc..', 'cccwccc', '..ccc..', '.c.c.c.', 'c..c..c'],
   maldicion: ['.ppppp.', 'p.....p', 'p.ppp.p', 'p.p.p.p', 'p.p...p', 'p.pppp.', 'p......'],
   escolta: ['.bbbbb.', 'bbbwbbb', 'bbbwbbb', 'bwwwwwb', '.bbwbb.', '..bbb..', '...b...'],
+  juicio: ['...y...', '.yyyyy.', 'y..y..y', 'y..y..y', '...y...', '..yyy..', '.yyyyy.'],
+  bendicion: ['...c...', '..cwc..', '.c.c.c.', 'bbbbbbb', 'bcbbbbb', '.bbbbb.', '..bbb..'],
+  penitencia: ['..r.r..', '.r.r.r.', '...r...', 'rrrrrrr', '...r...', '...r...', '...r...'],
   humo: ['.......', '..ggg..', '.ggggg.', 'ggwgggg', 'gGgGgGg', '.g.g.g.', '.......'],
   castigo: ['...w...', '..wyw..', '.wyyyw.', 'wyyyyyw', '.wyyyw.', '..wyw..', '...w...'],
   aturdir: ['.yyy...', 'y...y..', 'y.y.y..', 'y..y...', '.y....y', '..y..yy', '...yyy.'],
@@ -2302,6 +2306,9 @@ const KW = {
   aturdir:   { n: 'Aturdir',   ico: 'aturdir',   col: '#f8d84a', nonum: 1,               x: () => 'ese enemigo no hace nada este turno' },
   debilitar: { n: 'Debilitar', ico: 'debilitar', col: '#c0a0ff',                         x: v => `ese enemigo pega ${v} menos este turno` },
   marcar:    { n: 'Marcar',    ico: 'marcar',    col: '#ff9a5a',                         x: v => `ese enemigo recibe +${v} de cada golpe; se acumula y baja 1 cada turno` },
+  juicio:    { n: 'Juicio',    ico: 'juicio',    col: '#fff0a0', dmg: 1, judge: 1,       x: v => `${v} de daño, el doble si ese enemigo te va a atacar este turno` },
+  bendicion: { n: 'Bendición', ico: 'bendicion', col: '#a0e8ff',                         x: v => `+${v} a tu dado de Protección este turno (escudo o curación)` },
+  penitencia: { n: 'Penitencia', ico: 'penitencia', col: '#ff9a9a', nonum: 1,            x: () => 'tu ataque hace el doble este turno, pero el turno siguiente no tiras el dado especial' },
   humo:      { n: 'Humo',      ico: 'humo',      col: '#b8b8c8', nonum: 1,               x: () => 'ese enemigo no te puede atacar este turno (sus otros efectos sí funcionan)' },
   esquivar:  { n: 'Esquivar',  ico: 'esquivar',  col: '#a0e0ff', nonum: 1,               x: () => 'el primer golpe que te den este turno no te hace daño' },
   rapidez:   { n: 'Rapidez',   ico: 'rapidez',   col: '#a0ffa0', nonum: 1,               x: () => 'vuelves a tirar una vez más los dados que no has usado (también los que salieron vacíos)' },
@@ -2338,12 +2345,14 @@ const HEROES = {
        { n: 'Señor de la guerra', d: '2 caras de Barrido 3 en ataque y Furia +1', a: all(setLow('atk', 2, 'barrido', 3), plusAll('esp')) }]],
   },
   clerigo: {
-    n: 'Clériga', spr: 'clerigo', hp: 15, dc: '#f8d84a', espK: 'castigo', espN: 'Fe',
-    d: 'Castiga con luz sagrada que atraviesa la protección, aturde al más peligroso y se cura un poco.',
-    esp: [F('castigo', 0), F('luz', 2), F('castigo', 2), F('castigo', 2), F('castigo', 3), F('aturdir', 1)], atk: [1, 1, 1, 2, 2, 2],
+    n: 'Clériga', spr: 'clerigo', hp: 15, dc: '#f8d84a', espK: 'bendicion', espN: 'Fe',
+    d: 'Su Juicio pega el doble a quien la va a atacar. Bendice su protección y, con Penitencia, pega el doble a cambio de su dado especial.',
+    atkF: [F('golpe', 1), F('golpe', 2), F('juicio', 1), F('juicio', 1), F('juicio', 2), F('golpe', 0)],
+    defF: [F('escudo', 1), F('luz', 1), F('escudo', 0), F('luz', 0), F('escudo', 0), F('luz', 0)],
+    esp: [F('bendicion', 1), F('bendicion', 1), F('bendicion', 2), F('penitencia', 1), F('penitencia', 1), F('bendicion', 0)],
     evo: [
-      [{ n: 'Sacerdotisa', d: 'Fe +1 en todas las caras y +3 de vida', a: all(plusAll('esp'), hpUp(3)) },
-       { n: 'Inquisidora', d: 'Ataque +1 en todas las caras y 2 caras de Castigo 3', a: all(plusAll('atk'), setLow('esp', 2, 'castigo', 3)) }],
+      [{ n: 'Sacerdotisa', d: 'Protección +1 en todas las caras (se llenan las vacías) y +3 de vida', a: all(plusAll('def'), hpUp(3)) },
+       { n: 'Inquisidora', d: 'Ataque +1 en todas las caras y 2 caras de Juicio 3', a: all(plusAll('atk'), setLow('atk', 2, 'juicio', 3)) }],
       [{ n: 'Santa', d: 'Protección +1 y Fe +1 en todas las caras', a: all(plusAll('def'), plusAll('esp')) },
        { n: 'Martillo sagrado', d: '2 caras de Vampiro 4 en ataque', a: setLow('atk', 2, 'vampiro', 4) }]],
   },
@@ -2583,7 +2592,7 @@ function newRun(hero) {
   const h = HEROES[hero];
   run = {
     hero, cls: h.n, hp: h.hp, maxHp: h.hp, hpv: 2, id: Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), gold: 0, floor: 0, step: 0, relics: [], seen: [], dg: NEXT.dg, diff: NEXT.diff,
-    dice: { atk: (h.atk || [1, 1, 1, 1, 2, 2]).map(v => F('golpe', v)), def: [0, 0, 0, 0, 1, 1].map(v => F('escudo', v)), esp: clone(h.esp) },
+    dice: { atk: h.atkF ? clone(h.atkF) : (h.atk || [1, 1, 1, 1, 2, 2]).map(v => F('golpe', v)), def: h.defF ? clone(h.defF) : [0, 0, 0, 0, 1, 1].map(v => F('escudo', v)), esp: clone(h.esp) },
   };
   giveSuits(run); setDungeon(run);
   run.doors = genDoors(0); save(); statAdd('runs'); floorIntro();
@@ -2658,7 +2667,7 @@ const Tuto = {
     const atk = run.dice.atk, hi = atk.reduce((b, f, i) => f.v > atk[b].v ? i : b, 0), blank = d => Math.max(0, run.dice[d].findIndex(f => blankF(f)));
     const defI = run.dice.def.findIndex(f => f.v === 1);
     // la cara especial preparada: la sexta, salvo que sea Robar (la rata no tiene escudo): entonces el Humo
-    const e5 = run.dice.esp[5].k === 'robar' ? Math.max(0, run.dice.esp.findIndex(f => f.k === 'humo')) : 5;
+    const e5 = run.dice.esp[5].k === 'robar' ? Math.max(0, run.dice.esp.findIndex(f => f.k === 'humo')) : blankF(run.dice.esp[5]) ? Math.max(0, run.dice.esp.findIndex(f => f.k === 'penitencia')) : 5;
     this.rig = { atk: [hi], def: [blank('def'), defI], esp: [blank('esp'), e5] };
     // colores preparados: ataque y protección del mismo color (pareja); el especial, de otro
     const swapSuit = (d, i, su) => { const a = run.dice[d]; if (a[i].s === su) return; const j = a.findIndex((f, k) => k !== i && f.s === su); if (j >= 0) { a[j].s = a[i].s; a[i].s = su; } };
@@ -2667,11 +2676,11 @@ const Tuto = {
   },
   steps: [],
   build() {
-    const esp = run.dice.esp[this.rig.esp[1]] || run.dice.esp[5], k = esp.k, buff = k === 'furia' || k === 'doble';
+    const esp = run.dice.esp[this.rig.esp[1]] || run.dice.esp[5], k = esp.k, buff = k === 'furia' || k === 'doble' || k === 'penitencia';
     const espName = k === 'doble' ? 'el rayo' : k === 'furia' ? 'tu furia' : `tu dado de ${DN('esp')}`;
-    const espSel = { el: '#dz-esp', t: buff ? (k === 'doble' ? 'Primero el rayo: hará que tu ataque pegue 2 veces.' : 'Primero tu furia: sumará a tu ataque.') : `Por último, ${espName}.`, on: 'sel:esp' };
+    const espSel = { el: '#dz-esp', t: buff ? (k === 'doble' ? 'Primero el rayo: hará que tu ataque pegue 2 veces.' : k === 'penitencia' ? 'Primero la Penitencia: tu ataque hará el doble (el turno que viene no tendrás este dado).' : 'Primero tu furia: sumará a tu ataque.') : `Por último, ${espName}.`, on: 'sel:esp' };
     const espUse = { el: () => targetType(effFaces().fs[2]) === 'self' ? '#btn-self' : '#ec-0', t: () => targetType(effFaces().fs[2]) === 'self' ? (buff ? 'Úsalo en ti.' : 'Este es para ti.') : 'Úsalo en la rata.', on: 'use:esp' };
-    const atk = [{ el: '#dz-atk', t: buff ? (k === 'doble' ? 'Ahora sí: toca tu ataque. ¡Pegará 2 veces!' : 'Ahora sí: toca tu ataque, que vale más.') : 'Toca tu ataque.', on: 'sel:atk' },
+    const atk = [{ el: '#dz-atk', t: buff ? (k === 'doble' ? 'Ahora sí: toca tu ataque. ¡Pegará 2 veces!' : k === 'penitencia' ? 'Ahora sí: toca tu ataque. ¡Hará el doble!' : 'Ahora sí: toca tu ataque, que vale más.') : 'Toca tu ataque.', on: 'sel:atk' },
       { el: '#ec-0', t: 'Y ahora toca a la rata.', on: 'use:atk' }];
     this.steps = [
       { el: '#ec-0 .intent', t: 'Esta rata te va a pegar 2.' },
@@ -2721,6 +2730,7 @@ function faceHTML(f, d, opts = {}) {
   const on = opts.click ? ` onclick="${opts.click}"` : '';
   const cls = `fc ${d} ${blankF(f) ? 'blank' : ''} ${f.cursed ? 'cursed' : ''} ${opts.cls || ''}`;
   if (f.cursed) return `<${tag} class="${cls}"${on}>${sp('maldicion', 2)}</${tag}>`;
+  if (blankF(f) && opts.ghost && KW[f.k] && !KW[f.k].nonum) return `<${tag} class="${cls} ghost"${on}>${sp(KW[f.k].ico, opts.big ? 4 : 2)}<b>0</b></${tag}>`;
   if (blankF(f)) return `<${tag} class="${cls}"${on}><b>·</b></${tag}>`;
   const kw = KW[f.k], px = opts.big ? 4 : 2, su = suitOf(f);
   const st = su === null ? '' : SUITS === 'borde' ? ` style="border-color:${SUIT_COL[su]}"` : SUITS === 'fondo' ? ` style="background:color-mix(in srgb,${SUIT_COL[su]} 50%,#000)"` : SUITS === 'ambos' ? ` style="border-color:${SUIT_COL[su]};background:color-mix(in srgb,${SUIT_COL[su]} 50%,#000)"` : '';
@@ -2731,7 +2741,7 @@ function diceRows(opts = {}) {
   return `<div class="col ${opts.pick ? 'pick' : ''}">${['atk', 'def', 'esp'].map(d => `<div class="drow"><div class="lb">${DN(d)}</div>${run.dice[d].map((f, i) => {
     if (!opts.pick) return faceHTML(f, d, { click: `G.face(event,'${d}',${i})` });
     const ok = opts.pick.includes(d);
-    return faceHTML(f, d, { click: ok ? `G.pf('${d}',${i})` : '', cls: ok ? '' : 'off' });
+    return faceHTML(f, d, { click: ok ? `G.pf('${d}',${i})` : '', cls: ok ? '' : 'off', ghost: 1 });
   }).join('')}</div>`).join('')}</div>`;
 }
 function relicsHTML() {
@@ -2752,7 +2762,7 @@ function showTip(el, html) {
 }
 document.addEventListener('pointerdown', e => { if (!e.target.closest('.fc')) hideTips(); });
 function faceInfo(d, f) {
-  if (blankF(f)) return `<b>${DN(d)}</b> · Cara vacía<br>No hace nada.`;
+  if (blankF(f)) return `<b>${DN(d)}</b> · Cara vacía<br>No hace nada.${KW[f.k] && !KW[f.k].nonum ? ` Si la mejoras, pasa a ser ${KW[f.k].n} 1.` : ''}`;
   const kw = KW[f.k];
   return `<b>${DN(d)}</b> · ${kw.n}${kw.nonum ? '' : ' ' + f.v}<br>${kw.x(f.v).replace(/^./, c => c.toUpperCase())}.`;
 }
@@ -3251,7 +3261,8 @@ async function newTurn() {
   C.furia = (C.turn === 1 && has('brasa') ? 2 : 0) + (has('anillo') ? 1 : 0); C.hits = 1;
   C.rerolls = 2 + (has('trebol') ? 1 : 0) + (C.turn === 1 && has('reloj') ? 1 : 0);
   C.thorns = has('raiz') ? 1 : 0;
-  C.frozen = C.freezeNext || {}; C.freezeNext = {}; C.dodge = false; C.disc = {};
+  C.frozen = C.freezeNext || {}; C.freezeNext = {}; C.dodge = false; C.disc = {}; C.bless = 0; C.pen = false;
+  C.noEsp = !!C.penNext; C.penNext = false;
   for (const e of C.en) { e.stun = false; e.weak = 0; e.smoke = false; e.mark = Math.max(0, (e.mark || 0) - 1); }
   for (const e of C.en) { e.acted = false; e.die = Tuto.on && C.turn === 1 ? Math.max(0, e.f.indexOf('a2')) : R(0, 5); e.intent = parseFace(e.f[e.die]); e.block = e.intent.b; }
   // los que protegen a un aliado le dan el escudo ya (al más herido; si está solo, a sí mismo)
@@ -3279,9 +3290,10 @@ async function doRoll() {
   if (!C || C.busy || C.phase !== 'roll') return;
   C.busy = true; C.phase = 'rolling';
   C.rolled = { atk: rollDie('atk'), def: rollDie('def'), esp: rollDie('esp') };
+  if (C.noEsp) { C.rolled.esp = { k: run.dice.esp[0].k, v: 0, i: -1 }; C.used.esp = true; C.locked.esp = true; fl('hero', 'Sin dado especial', '#ff9a9a'); }
   cRender();
   if (!FAST) {
-    const pd = DKEYS.map(d => ({ kind: 'p', d, want: C.rolled[d].i }));
+    const pd = DKEYS.filter(d => !(C.noEsp && d === 'esp')).map(d => ({ kind: 'p', d, want: C.rolled[d].i }));
     Scene.dice.push(...pd); await Scene.throw(pd);
   }
   C.busy = false; C.phase = C.rerolls > 0 ? 'reroll' : 'use';
@@ -3348,7 +3360,7 @@ function effFaces() {
 // a quién va un dado
 function targetType(f) {
   if (blankF(f)) return 'none';
-  if (['escudo', 'espinas', 'luz', 'furia', 'doble', 'esquivar', 'rapidez', 'antidoto'].includes(f.k)) return 'self';
+  if (['escudo', 'espinas', 'luz', 'furia', 'doble', 'esquivar', 'rapidez', 'antidoto', 'bendicion', 'penitencia'].includes(f.k)) return 'self';
   if (f.k === 'nube' || KW[f.k].all) return 'all';
   return 'enemy';
 }
@@ -3380,7 +3392,7 @@ async function useDie(d, t) {
       if (!alive().length) break;
       if (!FAST) Scene.lunge('hero', targets[0]);
       for (const e of targets) {
-        if (e.hp <= 0) continue; const dealt = hitEnemy(e, f.v + C.furia + (e.mark || 0), kw.pierce, f.k === 'fuego' || f.k === 'explosion' ? '#ffb040' : null); if (kw.vamp && dealt) { const hh = heal(dealt); if (hh) fl('hero', '+' + hh, '#7aea7a'); }
+        if (e.hp <= 0) continue; const dealt = hitEnemy(e, (f.v + C.furia + (e.mark || 0)) * (kw.judge && willAttack(e) ? 2 : 1) * (C.pen ? 2 : 1), kw.pierce, f.k === 'fuego' || f.k === 'explosion' ? '#ffb040' : null); if (kw.vamp && dealt) { const hh = heal(dealt); if (hh) fl('hero', '+' + hh, '#7aea7a'); }
         if (e.spines) {
           let dmg = e.spines; const ab = Math.min(C.block, dmg); C.block -= ab; dmg -= ab;
           if (dmg > 0) { run.hp = Math.max(1, run.hp - dmg); fl('hero', '-' + dmg + ' pinchos', '#c0d0ff', true); }
@@ -3390,16 +3402,24 @@ async function useDie(d, t) {
       cRender(); await sleep(280);
     }
   } else if (f.k === 'escudo' || f.k === 'espinas') {
-    C.block += f.v; if (f.k === 'espinas') C.thorns += f.v;
-    fl('hero', '+' + f.v + ' prot.', '#8ab8ff');
+    const v = f.v + (d === 'def' ? C.bless : 0);
+    C.block += v; if (f.k === 'espinas') C.thorns += v;
+    fl('hero', '+' + v + ' prot.', '#8ab8ff');
   } else if (f.k === 'luz') {
-    const h = heal(f.v); if (h) fl('hero', '+' + h, '#7aea7a');
-    if (f.v > h) { C.block += f.v - h; fl('hero', '+' + (f.v - h) + ' prot.', '#8ab8ff'); }
+    const v = f.v + (d === 'def' ? C.bless : 0);
+    const h = heal(v); if (h) fl('hero', '+' + h, '#7aea7a');
+    if (v > h) { C.block += v - h; fl('hero', '+' + (v - h) + ' prot.', '#8ab8ff'); }
   } else if (f.k === 'doble') {
     C.hits = Math.max(C.hits, f.v); fl('hero', '¡RAYO ×' + C.hits + '!', '#f8d84a');
     Tips.show('rayo', 'El Rayo hace que tus golpes de este turno peguen ' + C.hits + ' veces. Úsalo antes que el ataque.', null);
   } else if (f.k === 'furia') {
     C.furia += f.v; fl('hero', 'FURIA +' + f.v, '#ff7050');
+  } else if (f.k === 'bendicion') {
+    C.bless += f.v; fl('hero', 'BENDICIÓN +' + f.v, '#a0e8ff');
+    Tips.show('bendicion', 'La Bendición suma a tu dado de Protección de este turno. Úsala antes que la protección.', null);
+  } else if (f.k === 'penitencia') {
+    C.pen = true; C.penNext = true; fl('hero', '¡PENITENCIA!', '#ff9a9a');
+    Tips.show('penitencia', 'Penitencia: tu ataque de este turno hace el doble, pero el turno que viene no tendrás dado especial.', null);
   } else if (f.k === 'aturdir') {
     t.stun = true; fl(t, '¡ATURDIDO!', '#f8d84a');
     Tips.show('aturdir', 'Aturdido: este turno no hace nada. Úsalo en el que más te va a pegar.', null);
@@ -3446,6 +3466,7 @@ async function useDie(d, t) {
   if (DKEYS.every(k => C.used[k])) setTimeout(() => { if (C && C.phase === 'use' && !C.busy) endTurn(); }, FAST ? 0 : 650);
   return true;
 }
+const willAttack = e => e.hp > 0 && !e.stun && !e.smoke && !e.acted && e.intent && (e.intent.a > 0 || e.intent.q > 0);
 function hitEnemy(e, amt, pierce, col) {
   if (!pierce) { const ab = Math.min(e.block, amt); e.block -= ab; amt -= ab; }
   amt = Math.min(amt, Math.max(0, e.hp));
@@ -3495,19 +3516,16 @@ async function deaths() {
 // después a todos y por último los ataques a un enemigo al azar) y termina el turno
 async function autoPlay() {
   if (!C || C.phase !== 'use' || C.busy) return;
-  const ord = f => ['furia', 'doble'].includes(f.k) ? 0 : ['aturdir', 'debilitar', 'humo', 'marcar', 'robar'].includes(f.k) ? 1 : targetType(f) === 'self' ? 2 : targetType(f) === 'all' ? 3 : f.k === 'contagio' ? 5 : 4;
+  const ord = f => ['furia', 'doble', 'bendicion', 'penitencia'].includes(f.k) ? 0 : ['aturdir', 'debilitar', 'humo', 'marcar', 'robar'].includes(f.k) ? 1 : targetType(f) === 'self' ? 2 : targetType(f) === 'all' ? 3 : f.k === 'contagio' ? 5 : 4;
   const threat = e => e.stun ? -1 : (e.intent ? (e.smoke ? 0 : Math.max(0, e.intent.a + e.rage - (e.weak || 0)) * (e.multi || 1) + e.intent.q) + e.intent.p : 0);
   for (let n = 0; n < 4 && C && C.phase === 'use' && !C.won; n++) {
-    const attacker = alive().some(e => !e.stun && !e.smoke && e.intent && (e.intent.a || e.intent.q));
-    // el humo solo sirve si alguien te va a atacar; si no, se guarda sin usar
-    const shielded = alive().some(e => e.block > 0);
-    const left = effFaces().fs.filter(f => !C.used[f.d] && !blankF(f) && f.k !== 'rapidez' && (f.k !== 'humo' || attacker) && (f.k !== 'robar' || shielded)).sort((a, b) => ord(a) - ord(b));
+    const left = effFaces().fs.filter(f => !C.used[f.d] && !blankF(f) && f.k !== 'rapidez').sort((a, b) => ord(a) - ord(b));
     const al = alive();
     if (!left.length || !al.length) break;
     const f = left[0], tt = targetType(f), by = (fn) => al.slice().sort((a, b) => fn(b) - fn(a))[0];
     const tgt = tt === 'self' ? 'hero' : tt === 'all' ? al[0]
       : f.k === 'aturdir' || f.k === 'debilitar' || f.k === 'humo' ? by(threat) : f.k === 'marcar' ? by(e => (e.mark ? 100 : 0) - e.hp) : f.k === 'robar' ? by(e => e.block)
-      : f.k === 'contagio' ? by(e => e.poison) : (al.find(e => e.mark) || pick(al));
+      : f.k === 'contagio' ? by(e => e.poison) : f.k === 'juicio' && al.some(willAttack) ? by(e => willAttack(e) ? 100 - e.hp : -1) : (al.find(e => e.mark) || pick(al));
     await useDie(f.d, tgt);
     await sleep(160);
   }
