@@ -18,7 +18,7 @@ Documento para retomar el trabajo en una conversación nueva. Léelo entero ante
 - Tras cada cambio: comprobar con capturas (Playwright, 390×844) y con el bot de pruebas; después publicar en `main` y decir qué versión (`v0.N`) deben ver en el menú.
 - Nada de botones abajo para volver: **"← Volver" arriba** y **✕ arriba** en las ventanas.
 
-## El juego hoy (v0.46)
+## El juego hoy (v0.47)
 
 - **Héroes** (Ataque y Protección iguales para todos; cambia el especial, siempre con 2 o más tipos de cara):
   - Caballero · Furia: vacía, vacía, Furia 1, Furia 1, Furia 2, Rayo 2.
@@ -50,11 +50,14 @@ Documento para retomar el trabajo en una conversación nueva. Léelo entero ante
 - **Decisiones**: en eventos y hoguera, botones grandes uno al lado del otro (`choiceBtn` dentro de `.choices`), con icono, nombre corto y detalle. «Tu build» solo sale en los eventos con `build: 1` (altar de sangre, herrero, espejo) y en la hoguera.
 - **Eventos por mazmorra**: `where: 0` solo en La Mazmorra, `where: 1` solo en la Torre; en la Torre salen todos (los de las dos mazmorras). `dice: 1` pone la figura a un lado para tirar un dado de verdad. Eventos de la Torre: Libro encadenado, Caldero burbujeante, Espejo encantado, El búho del mago, Dado del aprendiz (se tira tu dado especial) y Círculo de invocación.
 - **Cartas coleccionables**: 45 criaturas en 4 rarezas; salen de cofres (evento del cofre 20%, mímicos 40%, élites 7%, jefes 15%) y no se repiten. Álbum en el menú (las que faltan, en sombra). La carta grande se gira con el dedo.
+- **Builds ganadoras** (en Estadísticas): al vencer a un jefe se guarda la build de esa partida (una por partida, la más lejana; `localStorage` `mazmorra_builds`, máximo 30): héroe con su skin, mazmorra, dificultad, hasta dónde llegó, dados y reliquias.
 - **Menú de inicio**: Nueva partida, Álbum (amarillo), Estadísticas (por héroe: partidas, ganadas, enemigos derrotados, daño total, mejor piso), Cómo se juega, Sonido y número de versión.
 - **"Tu build"**: debajo de premios, reliquias, evolución, tienda, hoguera y eventos se ven tus dados y reliquias.
 - **Tutorial**: primer combate preparado (una rata), bocadillo con flecha que señala una cosa cada vez, con una pareja de color preparada; se puede saltar. Se guarda que ya se vio en `localStorage` (`mazmorra_tuto3`).
 
 ## Pruebas
+
+- **Bot "jugador normal"** (`botS.js`, en el scratchpad de la sesión): pelea cuando tiene vida, vuelve a tirar caras bajas y busca parejas, usa «Auto», elige premios, reliquias y tienda con criterio. Informa de victorias, dónde muere y contra quién, con cuánta vida, oro y reliquias llega a cada jefe y qué caras usa.
 
 - **Bot**: juega partidas enteras en modo rápido (`G._fast(true)`) usando las funciones del juego; sirve para buscar errores y medir dificultad. Con el bot (que juega mal) con los acompañantes (v0.30) el bot gana muy poco (1-3 de cada 15) y muere sobre todo en el jefe del piso 1; un jugador de verdad debería ganar bastante más.
 - Las funciones globales útiles para probar: `G.start(héroe)`, `startCombat('combate'|'elite'|'jefe')`, `G.roll()`, `G.ready()`, `useDie(d, objetivo)`, `G.auto()`, `G.end()`, `G._s()` (estado).

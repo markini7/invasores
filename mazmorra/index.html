@@ -346,6 +346,9 @@ canvas.px3d{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
 .btn.ch:disabled{opacity:.45}
 #evopts>.btn.pri{min-height:64px}
 .bs{font-size:7px;display:inline-flex;align-items:center;gap:1px;margin-left:3px;vertical-align:middle}
+.bcard{display:flex;flex-direction:column;gap:8px}
+.bc-h{display:flex;align-items:center;gap:10px}
+.bc-h small{font-size:7px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -2536,6 +2539,28 @@ function statAdd(field, n = 1) {
   h[field] = (h[field] || 0) + n;
   try { localStorage.setItem(STK, JSON.stringify(st)); } catch (e) {}
 }
+// ---------- builds ganadoras: la build con la que venciste a cada jefe (una por partida, la más lejana)
+const BUK = 'mazmorra_builds';
+function buildsGet() { try { return JSON.parse(localStorage.getItem(BUK)) || []; } catch (e) { return []; } }
+function recordBuild() {
+  if (FAST || !run) return;
+  const D = DUNGEONS[run.dg || 0], beat = run.floor + 1;
+  const e = { id: run.id, hero: run.hero, cls: run.cls, evo: (run.evo || []).slice(), dg: run.dg || 0, diff: run.diff || 1, beat, total: D.floors.length, boss: EN[FLOORS[run.floor].boss].n,
+    complete: beat >= D.floors.length, dice: clone(run.dice), relics: run.relics.slice(), maxHp: run.maxHp, date: Date.now() };
+  const list = buildsGet().filter(b => b.id !== run.id);
+  list.push(e); list.sort((a, b) => (b.complete - a.complete) || (b.beat - a.beat) || (b.date - a.date));
+  try { localStorage.setItem(BUK, JSON.stringify(list.slice(0, 30))); } catch (er) {}
+}
+function buildCard(b) {
+  const D = DUNGEONS[b.dg] || DUNGEONS[0], dt = new Date(b.date);
+  const rows = DKEYS.map(d => `<div class="drow"><div class="lb">${d === 'esp' ? HEROES[b.hero].espN : DN(d)}</div>${b.dice[d].map(f => faceHTML(f, d)).join('')}</div>`).join('');
+  return `<div class="panel bcard"><div class="bc-h">${fig(sp3(skinFor(b.hero, b.evo), 3.6, '', .4, { still: 1 }))}<div class="col" style="gap:4px;flex:1">
+      <h3>${b.cls}</h3><small>${D.n}${b.diff === 2 ? ' · Dificultad 2' : ''}</small>
+      <small style="color:${b.complete ? 'var(--gold)' : 'var(--txt)'}">${b.complete ? '¡Mazmorra completa!' : `Venció a ${b.boss} (piso ${b.beat} de ${b.total})`}</small>
+      <small style="color:var(--dim)">${b.maxHp} de vida máxima · ${dt.getDate()}/${dt.getMonth() + 1}/${dt.getFullYear()}</small></div></div>
+    <div class="col">${rows}</div>
+    ${b.relics.length ? `<div class="relics">${b.relics.map(k => RELICS[k] ? `<button onclick="G.relic('${k}')">${sp(RELICS[k].ico, 3, RELICS[k].sw)}</button>` : '').join('')}</div>` : '<p class="t">Sin reliquias</p>'}</div>`;
+}
 function statsScreen() {
   S = { scr: 'stats' };
   const st = statsGet(), b = best(), keys = Object.keys(HEROES), z = { runs: 0, wins: 0, kills: 0, dmg: 0 };
@@ -2548,12 +2573,14 @@ function statsScreen() {
   const tot = keys.reduce((a, k) => { const o = st[k] || z; for (const f in z) a[f] += o[f] || 0; return a; }, { ...z });
   app.innerHTML = `${topbar('Volver', 'G.title()')}<h2 class="c">Estadísticas</h2>
     <div class="panel col" style="gap:4px"><h3>Todos los héroes</h3>${row('Partidas', tot.runs)}${row('Ganadas', tot.wins)}${row('Enemigos derrotados', tot.kills)}${row('Daño total', tot.dmg)}</div>
-    ${keys.map(k => card(k, HEROES[k])).join('')}`;
+    ${keys.map(k => card(k, HEROES[k])).join('')}
+    <h2 class="c" style="margin-top:8px">Builds ganadoras</h2>
+    ${(() => { const bl = buildsGet(); return bl.length ? bl.map(buildCard).join('') : '<div class="panel"><p class="t c">Todavía no has vencido a ningún jefe. Cuando lo hagas, la build con la que lo venciste saldrá aquí.</p></div>'; })()}`;
 }
 function newRun(hero) {
   const h = HEROES[hero];
   run = {
-    hero, cls: h.n, hp: h.hp, maxHp: h.hp, hpv: 2, gold: 0, floor: 0, step: 0, relics: [], seen: [], dg: NEXT.dg, diff: NEXT.diff,
+    hero, cls: h.n, hp: h.hp, maxHp: h.hp, hpv: 2, id: Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), gold: 0, floor: 0, step: 0, relics: [], seen: [], dg: NEXT.dg, diff: NEXT.diff,
     dice: { atk: (h.atk || [1, 1, 1, 1, 2, 2]).map(v => F('golpe', v)), def: [0, 0, 0, 0, 1, 1].map(v => F('escudo', v)), esp: clone(h.esp) },
   };
   giveSuits(run); setDungeon(run);
@@ -3677,6 +3704,7 @@ async function winCombat() {
   const card = kind === 'jefe' || kind === 'elite' || kind === 'mimico' ? rollCard(CARD_CHANCE[kind]) : null;
   const withCard = f => card ? cardReveal(card, f) : f();
   if (kind === 'jefe') {
+    recordBuild();
     run.hp = run.maxHp;
     if (run.floor >= FLOORS.length - 1) return withCard(victory);
     return withCard(() => evolve(() => relicChoice('Tesoro del jefe', nextFloor)));
@@ -3691,7 +3719,7 @@ async function lose() { await sleep(600); uncurse(); C = null; Tuto.on = false; 
 const G = {
   title, choose: dungeonScreen, help, map,
   start: k => newRun(k),
-  cont: () => { run = load(); if (!run) return title(); setDungeon(run); giveSuits(run); DKEYS.forEach(d => run.dice[d].forEach(f => { if (f.k === 'doble' && f.v < 2) f.v = 2; })); map(); },
+  cont: () => { run = load(); if (!run) return title(); if (!run.id) run.id = Date.now().toString(36); setDungeon(run); giveSuits(run); DKEYS.forEach(d => run.dice[d].forEach(f => { if (f.k === 'doble' && f.v < 2) f.v = 2; })); map(); },
   pickD: (dg, diff) => { NEXT = { dg, diff }; chooseHero(); },
   vtap: () => { G._vt = (G._vt || 0) + 1; if (G._vt === 5) { progSet({ won1: true }); toast('Modo pruebas: todo desbloqueado'); } },
   door: i => {
