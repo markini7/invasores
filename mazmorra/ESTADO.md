@@ -18,12 +18,12 @@ Documento para retomar el trabajo en una conversación nueva. Léelo entero ante
 - Tras cada cambio: comprobar con capturas (Playwright, 390×844) y con el bot de pruebas; después publicar en `main` y decir qué versión (`v0.N`) deben ver en el menú.
 - Nada de botones abajo para volver: **"← Volver" arriba** y **✕ arriba** en las ventanas.
 
-## El juego hoy (v0.44)
+## El juego hoy (v0.45)
 
 - **Héroes** (Ataque y Protección iguales para todos; cambia el especial, siempre con 2 o más tipos de cara):
   - Caballero · Furia: vacía, vacía, Furia 1, Furia 1, Furia 2, Rayo 2.
   - Clériga · Fe: vacía, Luz 2, Castigo 2, Castigo 2, Castigo 3, Aturdir.
-  - Pícara · Trucos: vacía, Marcar 2, Marcar 2, Humo, Humo, Robar 3.
+  - Pícara · Trucos: vacía, Marcar 1, Marcar 2, Humo, Humo, Robar 3.
   - Piromante · Fuego: vacía, Fuego 1, Fuego 2, Fuego 3, Explosión 1, Debilitar 2.
   - Doctor de la Plaga · Peste (desde el principio): vacía, Veneno 1, Veneno 2, Nube tóxica 1, Contagio, Antídoto 2.
 - **Vida (v0.40, combates más cortos)**: en partidas nuevas (`run.hpv`) los enemigos tienen un 30% menos de vida (mínimo 3, en `makeEnemy`). Héroes: Caballero 17, Clériga 15, Pícara 13, Piromante 13, Doctor 12. Curaciones fijas y vida de evoluciones, un 25% menos. La hoguera cura toda la vida (en dificultad 2, el 60%); la Manzana dorada da +2 de vida máxima al dormir. Con el bot: unos 4 turnos por combate (antes 5,6) y dificultad parecida.

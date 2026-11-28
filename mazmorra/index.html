@@ -2345,7 +2345,7 @@ const HEROES = {
   picaro: {
     n: 'Pícara', spr: 'picaro', hp: 13, dc: '#5ad05a', espK: 'marcar', espN: 'Trucos',
     d: 'Marca a su víctima (la marca se acumula y cada golpe le hace más daño), se esconde en el humo y roba protección.',
-    esp: [F('marcar', 0), F('marcar', 2), F('marcar', 2), F('humo', 1), F('humo', 1), F('robar', 3)],
+    esp: [F('marcar', 0), F('marcar', 1), F('marcar', 2), F('humo', 1), F('humo', 1), F('robar', 3)],
     evo: [
       [{ n: 'Asesina', d: '2 caras de Perforar 3 en ataque', a: setLow('atk', 2, 'perforar', 3) },
        { n: 'Ladrona', d: 'Trucos +1 y 1 cara de Robar 4', a: all(plusAll('esp'), setLow('esp', 1, 'robar', 4)) }],
@@ -3465,7 +3465,9 @@ async function autoPlay() {
   const ord = f => ['furia', 'doble'].includes(f.k) ? 0 : ['aturdir', 'debilitar', 'humo', 'marcar', 'robar'].includes(f.k) ? 1 : targetType(f) === 'self' ? 2 : targetType(f) === 'all' ? 3 : f.k === 'contagio' ? 5 : 4;
   const threat = e => e.stun ? -1 : (e.intent ? (e.smoke ? 0 : Math.max(0, e.intent.a + e.rage - (e.weak || 0)) * (e.multi || 1) + e.intent.q) + e.intent.p : 0);
   for (let n = 0; n < 4 && C && C.phase === 'use' && !C.won; n++) {
-    const left = effFaces().fs.filter(f => !C.used[f.d] && !blankF(f) && f.k !== 'rapidez').sort((a, b) => ord(a) - ord(b));
+    const attacker = alive().some(e => !e.stun && !e.smoke && e.intent && (e.intent.a || e.intent.q));
+    // el humo solo sirve si alguien te va a atacar; si no, se guarda sin usar
+    const left = effFaces().fs.filter(f => !C.used[f.d] && !blankF(f) && f.k !== 'rapidez' && (f.k !== 'humo' || attacker)).sort((a, b) => ord(a) - ord(b));
     const al = alive();
     if (!left.length || !al.length) break;
     const f = left[0], tt = targetType(f), by = (fn) => al.slice().sort((a, b) => fn(b) - fn(a))[0];
