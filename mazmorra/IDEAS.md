@@ -76,7 +76,7 @@ Problema: si un dado solo puede sacar "1 de daño", volver a tirarlo no tiene gr
 - **Especial (Fe)**: vacía · Bendición 1 · Bendición 1 · Bendición 2 · Penitencia · Penitencia.
   - **Bendición X**: +X a tu dado de Protección este turno (escudo o curación). Es la «furia» de la defensa.
   - **Penitencia**: tu ataque hace el doble este turno, pero el turno siguiente no tiras el dado especial (un dado menos para parejas y tríos).
-  - Las caras con riesgo nunca son obligatorias: «Auto» solo las usa si le conviene y el jugador puede dejarlas sin usar.
+  - La Penitencia se usa siempre que sale, aunque no convenga (también con «Auto»): es parte del riesgo.
 - Descartadas: Milagros (obligan a pensar varios turnos), Consagrar (inútil si ya te sale Juicio), Sacrificio con daño a ti mismo.
 
 ### Caras vacías con tipo escondido (para la Clériga rehecha y en general)
