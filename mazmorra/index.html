@@ -3617,7 +3617,7 @@ function cRender() {
     const cx = n === 1 ? bw / 2 : bw * (k + .5) / n;
     const row = e.max <= 12 ? e.max : live.length === 1 ? 35 : live.length === 2 ? 25 : 16;
     band += `<div class="ecard ${can ? 'pick' : f ? 'nope' : ''}" id="ec-${i}" style="left:${cx}px;width:${w}px" onclick="G.tapEnemy(${i})">
-      <div class="ec-top"><span class="nm">${e.n}</span>${e.poison ? badge('veneno', e.poison, '#7aea7a') : ''}${e.boom ? badge('explosion', e.boom, '#f08a2a') : ''}${e.stolen ? badge('moneda', e.stolen, '#f8d84a') : ''}${e.spines ? badge('espinas', e.spines, '#c0d0ff') : ''}${e.mark ? badge('marcar', '+' + e.mark, '#ff9a5a') : ''}${e.weak ? badge('debilitar', '-' + e.weak, '#c0a0ff') : ''}<span class="intent">${intentHTML(e)}</span></div>
+      <div class="ec-top"><span class="nm">${e.n}</span>${e.boom ? badge('explosion', e.boom, '#f08a2a') : ''}${e.stolen ? badge('moneda', e.stolen, '#f8d84a') : ''}${e.spines ? badge('espinas', e.spines, '#c0d0ff') : ''}${e.mark ? badge('marcar', '+' + e.mark, '#ff9a5a') : ''}${e.weak ? badge('debilitar', '-' + e.weak, '#c0a0ff') : ''}<span class="intent">${intentHTML(e)}</span></div>
       <div class="ec-hp">${pips(e.hp, e.max, { blk: e.block, inc: 0, poi: e.poison, row: Math.max(4, Math.min(Math.max(row, e.max <= 12 ? e.max : Math.ceil(e.max / 2)), Math.floor((w - 12 - 6 * (String(e.max).length * 2 + 1) * 1.0 - 8) / 5))), cls: 'en' })}<span class="hpn">${Math.max(0, e.hp)}/${e.max}</span></div></div>`;
   });
   const eb = $('#eband'); eb.innerHTML = band;
