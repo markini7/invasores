@@ -2569,15 +2569,15 @@ function genDoors(s) {
 
 // ---------------------------------------------------------- utilidades de interfaz
 // ---------------------------------------------------------- barra de vida de puntitos
-// rojo = vida · amarillo = lo que te van a quitar los golpes · azul = lo bloqueado
-// (y escudo que sobra, al final) · verde = lo que te quitará el veneno · oscuro = perdida
+// rojo = vida que te queda · amarillo = lo que te quitarán los golpes (ya descontado tu escudo)
+// verde = lo que te quitará el veneno · oscuro = perdida · azul al final = escudo que te sobra
 function pips(hp, max, o = {}) {
   hp = Math.max(0, Math.min(hp, max));
-  const risk = Math.min(hp, o.inc || 0), blocked = Math.min(o.blk || 0, risk), yellow = risk - blocked;
-  const green = Math.min(hp - risk, o.poi || 0), safe = hp - risk - green, extra = Math.max(0, (o.blk || 0) - blocked);
+  const inc = o.inc || 0, blk = o.blk || 0;
+  const yellow = Math.min(hp, Math.max(0, inc - blk)), green = Math.min(hp - yellow, o.poi || 0), safe = hp - yellow - green, extra = Math.max(0, blk - inc);
   const row = o.row || (max <= 12 ? max : max <= 30 ? 15 : 20);
   let h = '';
-  for (let i = 0; i < max; i++) h += `<i class="${i < safe ? 'r' : i < safe + blocked ? 'b' : i < safe + blocked + yellow ? 'y' : i < hp ? 'g' : 'e'}"></i>`;
+  for (let i = 0; i < max; i++) h += `<i class="${i < safe ? 'r' : i < safe + green ? 'g' : i < hp ? 'y' : 'e'}"></i>`;
   for (let i = 0; i < extra; i++) h += '<i class="x"></i>';
   const dead = o.inc !== undefined && hp > 0 && yellow + green >= hp;
   return `<div class="pipw">${dead ? `<span class="skull">${sp('calavera', 2)}</span>` : ''}<div class="pips ${o.cls || ''}" style="grid-template-columns:repeat(${row},auto)">${h}</div></div>`;
@@ -2650,7 +2650,7 @@ const Tuto = {
       { el: '#btn-auto', t: '«Auto» usa tus dados por ti en buen orden: primero furia, luego protección y al final ataque. Ahora hazlo tú.' },
       { el: '#dz-def', t: 'Toca tu protección.', on: 'sel:def' },
       { el: '#btn-self', t: 'Úsala en ti.', on: 'use:def' },
-      { el: '#hbar', t: 'Lo amarillo pasa a azul: ese golpe ya está parado.' },
+      { el: '#hbar', t: 'Lo amarillo vuelve a rojo: ese golpe ya está parado.' },
       ...(buff ? [espSel, espUse, ...atk] : [...atk, espSel, espUse]),
     ];
   },
@@ -2812,7 +2812,7 @@ function chooseHero() {
 function help() {
   modal(`<div class="help col"><h3>Cómo se juega</h3>
   <p>Tienes <b>3 dados</b>: Ataque, Protección y Especial (cambia según el héroe). Cada turno los tiras todos a la vez.</p>
-  <p>La vida es una <b>barra de puntitos</b>. En la tuya, <b>amarillo</b> es lo que te van a quitar los golpes, <b>azul</b> lo que has bloqueado y <b>verde</b> el veneno.</p>
+  <p>La vida es una <b>barra de puntitos</b>. En la tuya, <b>amarillo</b> es lo que te van a quitar los golpes y <b>verde</b> lo que te quitará el veneno. Al protegerte, lo amarillo vuelve a rojo; el escudo que te sobre sale en <b>azul</b> al final.</p>
   <p>Los enemigos <b>tiran sus dados primero</b>: en la franja de arriba ves lo que va a hacer cada uno.</p>
   <p>Después tiras los tuyos. Toca los que quieras <b>guardar</b> y vuelve a tirar el resto (2 veces por turno).</p>
   <p>Luego <b>usa cada dado</b>: tócalo y toca su objetivo. El ataque va al enemigo que elijas; la protección es para ti y para los golpes (el veneno la atraviesa).</p>
@@ -3643,7 +3643,7 @@ function cRender() {
   if (C.phase === 'roll') { const i = C.en.findIndex(e => e.hp > 0 && e.intent && e.intent.b); if (i >= 0) Tips.show('eblock', 'Este enemigo se protege (azul): tu daño primero rompe esos cuadraditos.', '#ec-' + i + ' .pipw'); }
   if (C.phase === 'use' && C.sel === 'atk' && eff && eff.fs.some(f => (f.k === 'furia' || f.k === 'doble') && !C.used[f.d] && !blankF(f))) Tips.show('order', 'Consejo: usa antes la furia o el rayo, y así este ataque valdrá más. Toca "Cancelar" si quieres cambiar.', '#dz-esp');
   if (C.phase === 'roll' && inc.poi) Tips.show('poison', 'Lo verde es veneno: te quita vida al final del turno y la protección no lo para.', '#hbar');
-  if ((C.phase === 'reroll' || C.phase === 'use') && run.hp > 0 && inc.inc - C.block + inc.poi >= run.hp) Tips.show('skull', '¡Cuidado! La calavera avisa: si no te proteges o matas a alguien, mueres este turno.', '#hbar');
+  if ((C.phase === 'reroll' || C.phase === 'use') && run.hp > 0 && Math.max(0, inc.inc - C.block) + inc.poi >= run.hp) Tips.show('skull', '¡Cuidado! La calavera avisa: si no te proteges o matas a alguien, mueres este turno.', '#hbar');
   Coach.draw();
 }
 async function winCombat() {

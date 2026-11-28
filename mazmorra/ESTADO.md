@@ -18,7 +18,7 @@ Documento para retomar el trabajo en una conversación nueva. Léelo entero ante
 - Tras cada cambio: comprobar con capturas (Playwright, 390×844) y con el bot de pruebas; después publicar en `main` y decir qué versión (`v0.N`) deben ver en el menú.
 - Nada de botones abajo para volver: **"← Volver" arriba** y **✕ arriba** en las ventanas.
 
-## El juego hoy (v0.40)
+## El juego hoy (v0.41)
 
 - **Héroes** (Ataque y Protección iguales para todos; cambia el especial, siempre con 2 o más tipos de cara):
   - Caballero · Furia: vacía, vacía, Furia 1, Furia 1, Furia 2, Rayo 2.
@@ -40,7 +40,7 @@ Documento para retomar el trabajo en una conversación nueva. Léelo entero ante
 - **Combate** (una sola escena 3D): los enemigos tiran su dado primero (su intención se ve en la franja de carteles de arriba, con barra de puntitos y número de vida "24/35"). Tú tiras 3 dados, tocas en la mesa los que quieres guardar y vuelves a tirar el resto (2 veces), y luego usas cada dado tocándolo y tocando su objetivo. La protección siempre es para ti y para los golpes (el veneno la atraviesa). Si matas a un enemigo antes de que actúe, su dado se cancela. El botón **«Auto»** (antes «Terminar turno») usa los dados que quedan en orden: furia y doble, luego cura y protección, después los que dan a todos y por último los ataques a un enemigo al azar; luego termina el turno.
 - **Enemigos por combate**: el primer combate de cada piso tiene uno; los demás, siempre 2 (3 a veces: 25% en el piso 1 y 45% después). Nadie pelea solo: las élites traen 1 acompañante (o 2, la mitad de las veces, desde el piso 2), los jefes 1 esbirro (2 en el Abismo) y el mímico un bicho del piso. La estatua del evento usa el combate de élite.
 - **Colores (palos)**: cada cara tiene un color (verde, morado, amarillo o rosa, paleta Joyas; borde y fondo del color y número en blanco; el lateral del dado muestra su tipo). **Las parejas y los tríos van por color**: pareja +1 a cada dado, trío ×2. Cada dado empieza con dos colores repetidos (2 caras cada uno) y dos colores sueltos (1 cara cada uno). Las caras nuevas heredan el color de la que sustituyen.
-- **Tu vida**: barra de puntitos fija debajo de la escena con previsión (amarillo lo que te van a quitar, azul lo bloqueado, verde el veneno, calavera si mueres ese turno). Los textos que te afectan salen centrados sobre esa barra.
+- **Tu vida**: barra de puntitos fija debajo de la escena con previsión: amarillo lo que te quitarán los golpes ya descontado tu escudo (al protegerte vuelve a rojo), verde el veneno, azul al final el escudo que sobra y calavera si mueres ese turno. Los textos que te afectan salen centrados sobre esa barra.
 - **Panel de abajo en combate**: mientras puedes volver a tirar, las 6 caras de cada dado (la que salió marcada); al usar, lo que hará cada dado con todo sumado. Tocar una cara muestra lo que hace (también fuera de combate).
 - **Dados 3D con físicas**: ruedan por el suelo; al pararse dan un saltito y su cara de arriba pasa a dibujarse recta píxel a píxel (sin diagonales).
 - **Personajes y enemigos**: modelos de vóxeles hechos con piezas en código (`MODEL_DEFS`), dibujados con luz tramada y contorno. 20 enemigos + 25 criaturas solo de cartas.
