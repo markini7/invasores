@@ -370,7 +370,7 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 const clone = o => JSON.parse(JSON.stringify(o));
 const $ = s => document.querySelector(s);
 const SK = 'mazmorra_run', BK = 'mazmorra_best';
-const VERSION = 'v0.39'; // la pone scripts/sync-game.js al publicar
+const VERSION = 'v0.40'; // la pone scripts/sync-game.js al publicar
 
 // ---------------------------------------------------------- pixel art
 const PAL = { k: '#1a1020', w: '#f4f0e8', g: '#9a9aac', G: '#55556a', r: '#e04848', R: '#8a2030', o: '#f08a2a', y: '#f8d84a', Y: '#b8882a', b: '#4a8ae8', B: '#24407a', c: '#7ae0f4', e: '#5ad05a', E: '#24742e', p: '#b070e0', P: '#5e3090', s: '#f2b890', S: '#b87050', n: '#9a6430', N: '#4e2c18', m: '#ee90cc' };
@@ -2324,27 +2324,27 @@ const all = (...fns) => r => fns.forEach(f => f(r));
 
 const HEROES = {
   caballero: {
-    n: 'Caballero', spr: 'caballero', hp: 22, dc: '#f08a2a', espK: 'furia', espN: 'Furia',
+    n: 'Caballero', spr: 'caballero', hp: 17, dc: '#f08a2a', espK: 'furia', espN: 'Furia',
     d: 'Duro y directo. Su Furia suma daño a cada golpe y su Rayo hace que pegue dos veces.',
     esp: [F('furia', 0), F('furia', 0), F('furia', 1), F('furia', 1), F('furia', 2), F('doble', 2)],
     evo: [
-      [{ n: 'Paladín', d: 'Protección +1 en todas las caras, 2 caras de Luz y +4 de vida', a: all(plusAll('def'), setLow('esp', 2, 'luz', 2), hpUp(4)) },
+      [{ n: 'Paladín', d: 'Protección +1 en todas las caras, 2 caras de Luz y +3 de vida', a: all(plusAll('def'), setLow('esp', 2, 'luz', 2), hpUp(3)) },
        { n: 'Bárbaro', d: 'Furia +1 en todas las caras y +1 a tus 2 peores caras de ataque', a: all(plusAll('esp'), lowUp('atk', 2)) }],
-      [{ n: 'Campeón', d: 'Ataque +1 en todas las caras y +6 de vida', a: all(plusAll('atk'), hpUp(6)) },
+      [{ n: 'Campeón', d: 'Ataque +1 en todas las caras y +5 de vida', a: all(plusAll('atk'), hpUp(5)) },
        { n: 'Señor de la guerra', d: '2 caras de Barrido 3 en ataque y Furia +1', a: all(setLow('atk', 2, 'barrido', 3), plusAll('esp')) }]],
   },
   clerigo: {
-    n: 'Clériga', spr: 'clerigo', hp: 20, dc: '#f8d84a', espK: 'castigo', espN: 'Fe',
+    n: 'Clériga', spr: 'clerigo', hp: 15, dc: '#f8d84a', espK: 'castigo', espN: 'Fe',
     d: 'Castiga con luz sagrada que atraviesa la protección, aturde al más peligroso y se cura un poco.',
     esp: [F('castigo', 0), F('luz', 2), F('castigo', 2), F('castigo', 2), F('castigo', 3), F('aturdir', 1)], atk: [1, 1, 1, 2, 2, 2],
     evo: [
-      [{ n: 'Sacerdotisa', d: 'Fe +1 en todas las caras y +4 de vida', a: all(plusAll('esp'), hpUp(4)) },
+      [{ n: 'Sacerdotisa', d: 'Fe +1 en todas las caras y +3 de vida', a: all(plusAll('esp'), hpUp(3)) },
        { n: 'Inquisidora', d: 'Ataque +1 en todas las caras y 2 caras de Castigo 3', a: all(plusAll('atk'), setLow('esp', 2, 'castigo', 3)) }],
       [{ n: 'Santa', d: 'Protección +1 y Fe +1 en todas las caras', a: all(plusAll('def'), plusAll('esp')) },
        { n: 'Martillo sagrado', d: '2 caras de Vampiro 4 en ataque', a: setLow('atk', 2, 'vampiro', 4) }]],
   },
   picaro: {
-    n: 'Pícara', spr: 'picaro', hp: 17, dc: '#5ad05a', espK: 'marcar', espN: 'Trucos',
+    n: 'Pícara', spr: 'picaro', hp: 13, dc: '#5ad05a', espK: 'marcar', espN: 'Trucos',
     d: 'Marca a su víctima para que tus golpes peguen más, esquiva, roba protección y vuelve a tirar.',
     esp: [F('marcar', 0), F('marcar', 2), F('marcar', 3), F('esquivar', 1), F('rapidez', 1), F('robar', 3)],
     evo: [
@@ -2354,24 +2354,24 @@ const HEROES = {
        { n: 'Maestra del engaño', d: 'Trucos +2 y 1 cara más de Esquivar', a: all(plusAll('esp', 2), setLow('esp', 1, 'esquivar', 1)) }]],
   },
   piromante: {
-    n: 'Piromante', spr: 'piromante', hp: 17, dc: '#ff6a3a', espK: 'fuego', espN: 'Fuego',
+    n: 'Piromante', spr: 'piromante', hp: 13, dc: '#ff6a3a', espK: 'fuego', espN: 'Fuego',
     d: 'Su fuego atraviesa la protección y su humo debilita. Frágil pero explosivo.',
     esp: [F('fuego', 0), F('fuego', 1), F('fuego', 2), F('fuego', 3), F('explosion', 1), F('debilitar', 2)],
     evo: [
-      [{ n: 'Archimago', d: 'Fuego +1 en todas las caras y +3 de vida', a: all(plusAll('esp'), hpUp(3)) },
+      [{ n: 'Archimago', d: 'Fuego +1 en todas las caras y +2 de vida', a: all(plusAll('esp'), hpUp(2)) },
        { n: 'Incendiario', d: '2 caras de Explosión 3 (fuego a todos)', a: setLow('esp', 2, 'explosion', 3) }],
       [{ n: 'Tormenta', d: 'Ataque +1 en todas las caras y 1 cara de Rayo 2', a: all(plusAll('atk'), setLow('esp', 1, 'doble', 2)) },
-       { n: 'Fénix', d: '+8 de vida, Protección +1 y 1 cara de Luz 3', a: all(hpUp(8), plusAll('def'), setLow('esp', 1, 'luz', 3)) }]],
+       { n: 'Fénix', d: '+6 de vida, Protección +1 y 1 cara de Luz 3', a: all(hpUp(6), plusAll('def'), setLow('esp', 1, 'luz', 3)) }]],
   },
   doctor: {
-    n: 'Doctor de la Plaga', spr: 'doctor', hp: 18, dc: '#7aea7a', espK: 'veneno', espN: 'Peste',
+    n: 'Doctor de la Plaga', spr: 'doctor', hp: 12, dc: '#7aea7a', espK: 'veneno', espN: 'Peste',
     d: 'Envenena a uno y lo contagia a todos. El veneno hace daño cada turno. Se cura su propio veneno.',
     esp: [F('veneno', 0), F('veneno', 1), F('veneno', 2), F('nube', 1), F('contagio', 1), F('antidoto', 2)],
     evo: [
       [{ n: 'Alquimista', d: 'Peste +1 en todas las caras y 1 cara de Nube tóxica 2', a: all(plusAll('esp'), setLow('esp', 1, 'nube', 2)) },
-       { n: 'Cirujano', d: 'Ataque +1, Protección +1 y +4 de vida', a: all(plusAll('atk'), plusAll('def'), hpUp(4)) }],
+       { n: 'Cirujano', d: 'Ataque +1, Protección +1 y +3 de vida', a: all(plusAll('atk'), plusAll('def'), hpUp(3)) }],
       [{ n: 'Plaga', d: 'Peste +1 en todas las caras y 2 caras de Nube tóxica 3', a: all(plusAll('esp'), setLow('esp', 2, 'nube', 3)) },
-       { n: 'Médico de guerra', d: '+6 de vida y 2 caras de Antídoto 3', a: all(hpUp(6), setLow('esp', 2, 'antidoto', 3)) }]],
+       { n: 'Médico de guerra', d: '+5 de vida y 2 caras de Antídoto 3', a: all(hpUp(5), setLow('esp', 2, 'antidoto', 3)) }]],
   },
 };
 
@@ -2464,8 +2464,8 @@ const STEPS = 8; // salas por piso; la última es el jefe
 // ---------------------------------------------------------- reliquias
 const RELICS = {
   trebol:   { n: 'Trébol', ico: 'trebol', d: '+1 re-tirada en cada turno' },
-  corazon:  { n: 'Corazón de piedra', ico: 'corazon', sw: 'piedra', d: '+6 de vida máxima', on: r => { r.maxHp += 6; r.hp += 6; } },
-  colmillo: { n: 'Colmillo', ico: 'vampiro', d: 'Al ganar un combate te curas 4' },
+  corazon:  { n: 'Corazón de piedra', ico: 'corazon', sw: 'piedra', d: '+5 de vida máxima', on: r => { r.maxHp += 5; r.hp += 5; } },
+  colmillo: { n: 'Colmillo', ico: 'vampiro', d: 'Al ganar un combate te curas 3' },
   gemelo:   { n: 'Amuleto gemelo', ico: 'dado', d: 'Las parejas dan +2 en vez de +1' },
   escudo:   { n: 'Escudo viejo', ico: 'escudo', d: 'Empiezas cada turno con 1 de protección' },
   bolsa:    { n: 'Bolsa de oro', ico: 'moneda', d: 'Ganas un 50% más de oro' },
@@ -2486,7 +2486,7 @@ const RELICS = {
   raiz:     { n: 'Raíz espinosa', ico: 'raiz', d: 'Empiezas cada turno con 1 de espinas (devuelves 1 a quien te pegue)' },
   capa:     { n: 'Capa de sombras', ico: 'capa', d: 'El primer golpe que te dan en cada combate no te hace daño' },
   coraza:   { n: 'Coraza vieja', ico: 'coraza', d: 'La protección que no gastas pasa al turno siguiente (hasta 3)' },
-  manzana:  { n: 'Manzana dorada', ico: 'manzana', d: 'Dormir en las hogueras te cura el doble' },
+  manzana:  { n: 'Manzana dorada', ico: 'manzana', d: 'Dormir en una hoguera te da también +2 de vida máxima' },
   mapa:     { n: 'Mapa viejo', ico: 'mapa', d: 'Siempre puedes elegir entre 3 puertas' },
   llave:    { n: 'Llave del mercader', ico: 'llave', d: 'Todo en las tiendas cuesta un 25% menos' },
   saco:     { n: 'Saco del herrero', ico: 'saco', d: 'Las forjas mejoran 3 caras en vez de 2' },
@@ -2554,7 +2554,7 @@ function statsScreen() {
 function newRun(hero) {
   const h = HEROES[hero];
   run = {
-    hero, cls: h.n, hp: h.hp, maxHp: h.hp, gold: 0, floor: 0, step: 0, relics: [], seen: [], dg: NEXT.dg, diff: NEXT.diff,
+    hero, cls: h.n, hp: h.hp, maxHp: h.hp, hpv: 2, gold: 0, floor: 0, step: 0, relics: [], seen: [], dg: NEXT.dg, diff: NEXT.diff,
     dice: { atk: (h.atk || [1, 1, 1, 1, 2, 2]).map(v => F('golpe', v)), def: [0, 0, 0, 0, 1, 1].map(v => F('escudo', v)), esp: clone(h.esp) },
   };
   giveSuits(run); setDungeon(run);
@@ -2881,9 +2881,9 @@ function altar(fromEvent) {
 }
 function rest() {
   S = { scr: 'rest' };
-  const n = Math.max(4, Math.round(run.maxHp * (D2() ? .25 : .35))) * (has('manzana') ? 2 : 1);
+  const n = D2() ? Math.max(4, Math.round(run.maxHp * .6)) : run.maxHp;
   app.innerHTML = `${hud()}<div class="panel c col"><div class="row" style="justify-content:center">${sp('fuego', 6)}</div><h2>Hoguera</h2><p class="t">Un buen sitio para recuperar fuerzas.</p></div>
-    <div class="choices" style="--n:2">${choiceBtn('corazon', 'Dormir', `Te curas ${n} de vida`, 'G.rest(0)')}${choiceBtn('yunque', 'Entrenar', '+1 a una cara que elijas', 'G.rest(1)')}</div>`;
+    <div class="choices" style="--n:2">${choiceBtn('corazon', 'Dormir', D2() ? `Te curas ${n} de vida` : 'Te curas toda la vida', 'G.rest(0)')}${choiceBtn('yunque', 'Entrenar', '+1 a una cara que elijas', 'G.rest(1)')}</div>`;
   S.heal = n;
   addBuild();
 }
@@ -2902,7 +2902,7 @@ function shop() {
     S = { scr: 'shop', shop: [
       ...st.map(s => ({ t: 'st', s, p: 18 + run.floor * 6 })),
       { t: 'up', p: 14 + run.floor * 4 },
-      { t: 'heal', n: 8 + run.floor * 3, p: 12 },
+      { t: 'heal', n: 6 + run.floor * 2, p: 12 },
       ...(rel ? [{ t: 'relic', k: rel, p: 45 + run.floor * 10 }] : [])] };
     if (has('llave')) S.shop.forEach(it => { it.p = Math.ceil(it.p * .75); });
   }
@@ -3014,10 +3014,10 @@ const EVENTS = [
     } },
     { t: 'Dejarlo', ico: 'salir', f: () => 'Mejor no tocar nada.' }] },
   { id: 'fuente', where: 0, t: 'Fuente azul', ico: 'veneno', sw: 'agua', x: 'Un agua azul brilla en una fuente de piedra.', o: [
-    { t: 'Beber', ico: 'corazon', d: 'Puede curarte... o no', play: async () => { evFigFx('shake'); Sfx.clack(.3); await sleep(500); return Math.random() < .7 ? `Te sientes mejor. +${heal(8)} de vida.` : curse(); } },
+    { t: 'Beber', ico: 'corazon', d: 'Puede curarte... o no', play: async () => { evFigFx('shake'); Sfx.clack(.3); await sleep(500); return Math.random() < .7 ? `Te sientes mejor. +${heal(6)} de vida.` : curse(); } },
     { t: 'Seguir', ico: 'salir', f: () => 'Sigues tu camino.' }] },
   { id: 'sangre', where: 0, build: 1, t: 'Altar de sangre', ico: 'altar', x: 'Un altar rojo susurra: "Dame tu vida y te daré poder".', o: [
-    { t: 'Ofrecer', ico: 'altar', d: '-6 de vida máxima y mejoras un dado', req: r => r.maxHp > 10, f: r => { r.maxHp -= 6; r.hp = Math.min(r.hp, r.maxHp); return { msg: 'El altar acepta tu ofrenda. Elige un dado para mejorar.', next: () => altar(true) }; } },
+    { t: 'Ofrecer', ico: 'altar', d: '-5 de vida máxima y mejoras un dado', req: r => r.maxHp > 8, f: r => { r.maxHp -= 5; r.hp = Math.min(r.hp, r.maxHp); return { msg: 'El altar acepta tu ofrenda. Elige un dado para mejorar.', next: () => altar(true) }; } },
     { t: 'Irse', ico: 'salir', f: () => 'Te alejas del altar.' }] },
   { id: 'apuesta', where: 0, dice: 1, t: 'Apuesta del goblin', ico: 'dado', x: 'Un goblin te reta: "Tira tu dado de ataque. Si sacas 2 o más te doy 20 de oro. Si no, me das 10".', o: [
     { t: 'Tirar el dado', ico: 'dado', d: 'Con 2 o más ganas 20 de oro', play: async r => {
@@ -3038,7 +3038,7 @@ const EVENTS = [
     { t: 'Pagar', ico: 'yunque', d: '-20 de oro y +1 a una cara que elijas', req: r => r.gold >= 20, f: r => { r.gold -= 20; return { msg: 'El fantasma se pone a trabajar.', next: () => forge(1) }; } },
     { t: 'Irse', ico: 'salir', f: () => 'El fantasma sigue martillando.' }] },
   { id: 'setas', where: 0, t: 'Setas brillantes', ico: 'seta', x: 'Unas setas brillan en el suelo. Huelen... raro.', o: [
-    { t: 'Comerlas', ico: 'seta', d: '¿+4 de vida máxima?', f: r => Math.random() < .5 ? (r.maxHp += 4, r.hp += 4, '¡Deliciosas! +4 de vida máxima.') : (hurt(4), 'Te sientan fatal. Pierdes 4 de vida.') },
+    { t: 'Comerlas', ico: 'seta', d: '¿+3 de vida máxima?', f: r => Math.random() < .5 ? (r.maxHp += 3, r.hp += 3, '¡Deliciosas! +3 de vida máxima.') : (hurt(3), 'Te sientan fatal. Pierdes 3 de vida.') },
     { t: 'Dejarlas', ico: 'salir', f: () => 'Mejor no.' }] },
   // ---------- eventos de la Torre del Hechicero
   { id: 'grimorio', where: 1, t: 'Libro encadenado', x: 'Un libro encadenado a un atril susurra tu nombre.', o: [
@@ -3051,11 +3051,11 @@ const EVENTS = [
   { id: 'caldero', where: 1, t: 'Caldero burbujeante', x: 'Un caldero hierve solo. Al lado, un cartel: "Poción del día: sorpresa".', o: [
     { t: 'Beber', ico: 'veneno', d: 'A ver qué pasa', play: async r => {
       evFigFx('shake'); Sfx.clack(.3); await sleep(600); const x = Math.random();
-      if (x < .35) { r.maxHp += 4; r.hp += 4; return '¡Te sientes más fuerte! +4 de vida máxima.'; }
-      if (x < .7) return `Sabe a fresa. +${heal(10)} de vida.`;
-      hurt(6); return 'Sabe a calcetín. Pierdes 6 de vida.';
+      if (x < .35) { r.maxHp += 3; r.hp += 3; return '¡Te sientes más fuerte! +3 de vida máxima.'; }
+      if (x < .7) return `Sabe a fresa. +${heal(8)} de vida.`;
+      hurt(5); return 'Sabe a calcetín. Pierdes 5 de vida.';
     } },
-    { t: 'Comprar una buena', ico: 'moneda', d: '-15 de oro, te curas 12', req: r => r.gold >= 15, f: r => { r.gold -= 15; return `El caldero te da una poción buena. +${heal(12)} de vida.`; } },
+    { t: 'Comprar una buena', ico: 'moneda', d: '-15 de oro, te curas 9', req: r => r.gold >= 15, f: r => { r.gold -= 15; return `El caldero te da una poción buena. +${heal(9)} de vida.`; } },
     { t: 'Irse', ico: 'salir', f: () => 'Mejor no beber nada que hierva solo.' }] },
   { id: 'espejo', where: 1, build: 1, t: 'Espejo encantado', x: 'Tu reflejo te sonríe... y se mueve solo.', o: [
     { t: 'Tocarlo', ico: 'ojo', d: 'Tu peor cara de Ataque copia a la mejor', play: async r => {
@@ -3087,8 +3087,8 @@ const EVENTS = [
 function genOffers() {
   const ds = shuffle(['atk', 'def', 'esp']), o = [{ t: 'up', d: ds[0] }, { t: 'up', d: ds[1] }], x = Math.random();
   if (x < .5) o.push({ t: 'st', s: pick(stickers()) });
-  else if (x < .75) o.push({ t: 'heal', n: 6 + run.floor * 3 });
-  else o.push({ t: 'max', n: 4 });
+  else if (x < .75) o.push({ t: 'heal', n: 5 + run.floor * 2 });
+  else o.push({ t: 'max', n: 3 });
   return o;
 }
 function buildPanel() {
@@ -3164,7 +3164,7 @@ function parseFace(s) {
 }
 function makeEnemy(key) {
   const d = EN[key];
-  let f = d.f, hp = d.hp, boom = d.boom || 0;
+  let f = d.f, hp = run && run.hpv ? Math.max(3, Math.round(d.hp * .7)) : d.hp, boom = d.boom || 0;
   if (D2()) {
     f = f.slice(); const sb = DIFF2_SUB[key]; if (sb) f[sb[0]] = sb[1];
     f = f.map(bumpF); hp = Math.ceil(hp * 1.25); boom = boom || DIFF2_BOOM[key] || 0;
@@ -3660,7 +3660,7 @@ async function winCombat() {
   if (has('bolsa')) g = Math.round(g * 1.5);
   if (D2()) g = Math.round(g * .75);
   run.gold += g;
-  if (has('colmillo')) heal(4);
+  if (has('colmillo')) heal(3);
   uncurse();
   C = null;
   const card = kind === 'jefe' || kind === 'elite' || kind === 'mimico' ? rollCard(CARD_CHANCE[kind]) : null;
@@ -3732,7 +3732,7 @@ const G = {
   pf: (d, i) => { const cfg = S.pf; if (cfg) cfg.on(d, i); },
   pfCancel: () => { const cfg = S.pf; if (cfg && cfg.cancel) cfg.cancel(); },
   altar: d => { run.dice[d].forEach(f => f.v++); toast(`¡${DN(d)} +1!`); nextRoom(); },
-  rest: i => { if (i === 0) { heal(S.heal); toast('Zzz...'); nextRoom(); } else pickFace({ title: 'Entrenar', ico: 'yunque', sub: '+1 a la cara que elijas.', dice: ['atk', 'def', 'esp'], on: (d, j) => { if (!upF(d, j)) return; toast('+1'); nextRoom(); } }); },
+  rest: i => { if (i === 0) { if (has('manzana')) { run.maxHp += 2; run.hp += 2; } heal(S.heal); toast('Zzz...'); nextRoom(); } else pickFace({ title: 'Entrenar', ico: 'yunque', sub: '+1 a la cara que elijas.', dice: ['atk', 'def', 'esp'], on: (d, j) => { if (!upF(d, j)) return; toast('+1'); nextRoom(); } }); },
   buy: i => {
     const sh = S.shop, it = sh[i]; if (!it || it.sold || run.gold < it.p) return;
     const back = () => { S = { scr: 'shop', shop: sh }; shop(); };
