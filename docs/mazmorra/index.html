@@ -371,7 +371,7 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 const clone = o => JSON.parse(JSON.stringify(o));
 const $ = s => document.querySelector(s);
 const SK = 'mazmorra_run', BK = 'mazmorra_best';
-const VERSION = 'v0.45'; // la pone scripts/sync-game.js al publicar
+const VERSION = 'v0.46'; // la pone scripts/sync-game.js al publicar
 
 // ---------------------------------------------------------- pixel art
 const PAL = { k: '#1a1020', w: '#f4f0e8', g: '#9a9aac', G: '#55556a', r: '#e04848', R: '#8a2030', o: '#f08a2a', y: '#f8d84a', Y: '#b8882a', b: '#4a8ae8', B: '#24407a', c: '#7ae0f4', e: '#5ad05a', E: '#24742e', p: '#b070e0', P: '#5e3090', s: '#f2b890', S: '#b87050', n: '#9a6430', N: '#4e2c18', m: '#ee90cc' };
@@ -2304,7 +2304,7 @@ const KW = {
   humo:      { n: 'Humo',      ico: 'humo',      col: '#b8b8c8', nonum: 1,               x: () => 'ese enemigo no te puede atacar este turno (sus otros efectos sí funcionan)' },
   esquivar:  { n: 'Esquivar',  ico: 'esquivar',  col: '#a0e0ff', nonum: 1,               x: () => 'el primer golpe que te den este turno no te hace daño' },
   rapidez:   { n: 'Rapidez',   ico: 'rapidez',   col: '#a0ffa0', nonum: 1,               x: () => 'vuelves a tirar una vez más los dados que no has usado (también los que salieron vacíos)' },
-  robar:     { n: 'Robar',     ico: 'robar',     col: '#f8d84a',                         x: v => `+${v} de protección para ti y le quitas ${v} de la suya` },
+  robar:     { n: 'Robar',     ico: 'robar',     col: '#f8d84a',                         x: v => `le quitas hasta ${v} de protección y te la quedas tú (si no tiene, no hace nada)` },
   contagio:  { n: 'Contagio',  ico: 'contagio',  col: '#7aea7a', nonum: 1,               x: () => 'el veneno de ese enemigo pasa también a todos los demás' },
   antidoto:  { n: 'Antídoto',  ico: 'antidoto',  col: '#a0ffc0',                         x: v => `te quitas el veneno y te curas ${v}` },
   luz:       { n: 'Luz',       ico: 'luz',       col: '#f8e88a',                         x: v => `te curas ${v} (lo que sobre es protección)` },
@@ -2632,10 +2632,12 @@ const Tuto = {
     this.on = true; this.step = 0;
     const atk = run.dice.atk, hi = atk.reduce((b, f, i) => f.v > atk[b].v ? i : b, 0), blank = d => Math.max(0, run.dice[d].findIndex(f => blankF(f)));
     const defI = run.dice.def.findIndex(f => f.v === 1);
-    this.rig = { atk: [hi], def: [blank('def'), defI], esp: [blank('esp'), 5] };
+    // la cara especial preparada: la sexta, salvo que sea Robar (la rata no tiene escudo): entonces el Humo
+    const e5 = run.dice.esp[5].k === 'robar' ? Math.max(0, run.dice.esp.findIndex(f => f.k === 'humo')) : 5;
+    this.rig = { atk: [hi], def: [blank('def'), defI], esp: [blank('esp'), e5] };
     // colores preparados: ataque y protección del mismo color (pareja); el especial, de otro
     const swapSuit = (d, i, su) => { const a = run.dice[d]; if (a[i].s === su) return; const j = a.findIndex((f, k) => k !== i && f.s === su); if (j >= 0) { a[j].s = a[i].s; a[i].s = su; } };
-    const want = run.dice.atk[hi].s; swapSuit('def', defI, want); swapSuit('esp', 5, (want + 1) % 4);
+    const want = run.dice.atk[hi].s; swapSuit('def', defI, want); swapSuit('esp', e5, (want + 1) % 4);
     this.build();
   },
   steps: [],
@@ -3397,8 +3399,9 @@ async function useDie(d, t) {
       Tips.show('rapidez', 'Puedes volver a tirar los dados que no has usado. Guarda los que te gusten.', null);
     }
   } else if (f.k === 'robar') {
-    const st = Math.min(f.v, t.block); t.block -= st; C.block += f.v;
-    fl('hero', '+' + f.v + ' prot.', '#8ab8ff'); if (st) fl(t, '-' + st + ' prot.', '#f8d84a');
+    const st = Math.min(f.v, t.block); t.block -= st; C.block += st;
+    if (st) { fl('hero', '+' + st + ' prot.', '#8ab8ff'); fl(t, '-' + st + ' prot.', '#f8d84a'); } else fl(t, 'No tiene escudo', '#f8d84a');
+    Tips.show('robar', 'Robar solo funciona si el enemigo tiene protección (azul): te quedas la que le quitas.', null);
   } else if (f.k === 'contagio') {
     const pz = t.poison; if (pz) for (const o of alive()) if (o !== t) { o.poison += pz; fl(o, '+' + pz, '#7aea7a'); }
     fl(t, pz ? '¡CONTAGIO!' : 'sin veneno', '#7aea7a');
@@ -3471,7 +3474,8 @@ async function autoPlay() {
   for (let n = 0; n < 4 && C && C.phase === 'use' && !C.won; n++) {
     const attacker = alive().some(e => !e.stun && !e.smoke && e.intent && (e.intent.a || e.intent.q));
     // el humo solo sirve si alguien te va a atacar; si no, se guarda sin usar
-    const left = effFaces().fs.filter(f => !C.used[f.d] && !blankF(f) && f.k !== 'rapidez' && (f.k !== 'humo' || attacker)).sort((a, b) => ord(a) - ord(b));
+    const shielded = alive().some(e => e.block > 0);
+    const left = effFaces().fs.filter(f => !C.used[f.d] && !blankF(f) && f.k !== 'rapidez' && (f.k !== 'humo' || attacker) && (f.k !== 'robar' || shielded)).sort((a, b) => ord(a) - ord(b));
     const al = alive();
     if (!left.length || !al.length) break;
     const f = left[0], tt = targetType(f), by = (fn) => al.slice().sort((a, b) => fn(b) - fn(a))[0];
