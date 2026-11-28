@@ -2552,10 +2552,11 @@ function statAdd(field, n = 1) {
 }
 // ---------- builds ganadoras: la build con la que venciste a cada jefe (una por partida, la más lejana)
 const BUK = 'mazmorra_builds';
-function buildsGet() { try { return JSON.parse(localStorage.getItem(BUK)) || []; } catch (e) { return []; } }
+function buildsGet() { try { return (JSON.parse(localStorage.getItem(BUK)) || []).filter(b => b.complete); } catch (e) { return []; } }
 function recordBuild() {
   if (FAST || !run) return;
   const D = DUNGEONS[run.dg || 0], beat = run.floor + 1;
+  if (beat < D.floors.length) return;   // solo las mazmorras completas
   const e = { id: run.id, hero: run.hero, cls: run.cls, evo: (run.evo || []).slice(), dg: run.dg || 0, diff: run.diff || 1, beat, total: D.floors.length, boss: EN[FLOORS[run.floor].boss].n,
     complete: beat >= D.floors.length, dice: clone(run.dice), relics: run.relics.slice(), maxHp: run.maxHp, date: Date.now() };
   const list = buildsGet().filter(b => b.id !== run.id);
@@ -2586,7 +2587,7 @@ function statsScreen() {
     <div class="panel col" style="gap:4px"><h3>Todos los héroes</h3>${row('Partidas', tot.runs)}${row('Ganadas', tot.wins)}${row('Enemigos derrotados', tot.kills)}${row('Daño total', tot.dmg)}</div>
     ${keys.map(k => card(k, HEROES[k])).join('')}
     <h2 class="c" style="margin-top:8px">Builds ganadoras</h2>
-    ${(() => { const bl = buildsGet(); return bl.length ? bl.map(buildCard).join('') : '<div class="panel"><p class="t c">Todavía no has vencido a ningún jefe. Cuando lo hagas, la build con la que lo venciste saldrá aquí.</p></div>'; })()}`;
+    ${(() => { const bl = buildsGet(); return bl.length ? bl.map(buildCard).join('') : '<div class="panel"><p class="t c">Todavía no has completado ninguna mazmorra. Cuando lo hagas, la build con la que ganaste saldrá aquí.</p></div>'; })()}`;
 }
 function newRun(hero) {
   const h = HEROES[hero];
