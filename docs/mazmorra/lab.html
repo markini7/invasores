@@ -349,6 +349,7 @@ canvas.px3d{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
 .btn.ch small{font-size:7px;line-height:1.6;color:#c8bcd8}
 .btn.ch:disabled{opacity:.45}
 #evopts>.btn.pri{min-height:64px}
+.bs{font-size:7px;display:inline-flex;align-items:center;gap:1px;margin-left:3px;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -370,7 +371,7 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 const clone = o => JSON.parse(JSON.stringify(o));
 const $ = s => document.querySelector(s);
 const SK = 'mazmorra_run', BK = 'mazmorra_best';
-const VERSION = 'v0.43'; // la pone scripts/sync-game.js al publicar
+const VERSION = 'v0.44'; // la pone scripts/sync-game.js al publicar
 
 // ---------------------------------------------------------- pixel art
 const PAL = { k: '#1a1020', w: '#f4f0e8', g: '#9a9aac', G: '#55556a', r: '#e04848', R: '#8a2030', o: '#f08a2a', y: '#f8d84a', Y: '#b8882a', b: '#4a8ae8', B: '#24407a', c: '#7ae0f4', e: '#5ad05a', E: '#24742e', p: '#b070e0', P: '#5e3090', s: '#f2b890', S: '#b87050', n: '#9a6430', N: '#4e2c18', m: '#ee90cc' };
@@ -639,6 +640,7 @@ const ICO = {
   hielo: ['c..c..c', '.c.c.c.', '..ccc..', 'cccwccc', '..ccc..', '.c.c.c.', 'c..c..c'],
   maldicion: ['.ppppp.', 'p.....p', 'p.ppp.p', 'p.p.p.p', 'p.p...p', 'p.pppp.', 'p......'],
   escolta: ['.bbbbb.', 'bbbwbbb', 'bbbwbbb', 'bwwwwwb', '.bbwbb.', '..bbb..', '...b...'],
+  humo: ['.......', '..ggg..', '.ggggg.', 'ggwgggg', 'gGgGgGg', '.g.g.g.', '.......'],
   castigo: ['...w...', '..wyw..', '.wyyyw.', 'wyyyyyw', '.wyyyw.', '..wyw..', '...w...'],
   aturdir: ['.yyy...', 'y...y..', 'y.y.y..', 'y..y...', '.y....y', '..y..yy', '...yyy.'],
   debilitar: ['...p...', '...p...', '...p...', 'ppppppp', '.ppppp.', '..ppp..', '...p...'],
@@ -2298,7 +2300,8 @@ const KW = {
   castigo:   { n: 'Castigo',   ico: 'castigo',   col: '#fff0a0', dmg: 1, pierce: 1,      x: v => `${v} de daño sagrado (atraviesa protección)` },
   aturdir:   { n: 'Aturdir',   ico: 'aturdir',   col: '#f8d84a', nonum: 1,               x: () => 'ese enemigo no hace nada este turno' },
   debilitar: { n: 'Debilitar', ico: 'debilitar', col: '#c0a0ff',                         x: v => `ese enemigo pega ${v} menos este turno` },
-  marcar:    { n: 'Marcar',    ico: 'marcar',    col: '#ff9a5a',                         x: v => `ese enemigo recibe +${v} de cada golpe este turno` },
+  marcar:    { n: 'Marcar',    ico: 'marcar',    col: '#ff9a5a',                         x: v => `ese enemigo recibe +${v} de cada golpe; se acumula y baja 1 cada turno` },
+  humo:      { n: 'Humo',      ico: 'humo',      col: '#b8b8c8', nonum: 1,               x: () => 'ese enemigo no te puede atacar este turno (sus otros efectos sí funcionan)' },
   esquivar:  { n: 'Esquivar',  ico: 'esquivar',  col: '#a0e0ff', nonum: 1,               x: () => 'el primer golpe que te den este turno no te hace daño' },
   rapidez:   { n: 'Rapidez',   ico: 'rapidez',   col: '#a0ffa0', nonum: 1,               x: () => 'vuelves a tirar una vez más los dados que no has usado (también los que salieron vacíos)' },
   robar:     { n: 'Robar',     ico: 'robar',     col: '#f8d84a',                         x: v => `+${v} de protección para ti y le quitas ${v} de la suya` },
@@ -2345,13 +2348,13 @@ const HEROES = {
   },
   picaro: {
     n: 'Pícara', spr: 'picaro', hp: 13, dc: '#5ad05a', espK: 'marcar', espN: 'Trucos',
-    d: 'Marca a su víctima para que tus golpes peguen más, esquiva, roba protección y vuelve a tirar.',
-    esp: [F('marcar', 0), F('marcar', 2), F('marcar', 3), F('esquivar', 1), F('rapidez', 1), F('robar', 3)],
+    d: 'Marca a su víctima (la marca se acumula y cada golpe le hace más daño), se esconde en el humo y roba protección.',
+    esp: [F('marcar', 0), F('marcar', 2), F('marcar', 2), F('humo', 1), F('humo', 1), F('robar', 3)],
     evo: [
       [{ n: 'Asesina', d: '2 caras de Perforar 3 en ataque', a: setLow('atk', 2, 'perforar', 3) },
-       { n: 'Ladrona', d: 'Trucos +1 y 1 cara más de Rapidez', a: all(plusAll('esp'), setLow('esp', 1, 'rapidez', 1)) }],
+       { n: 'Ladrona', d: 'Trucos +1 y 1 cara de Robar 4', a: all(plusAll('esp'), setLow('esp', 1, 'robar', 4)) }],
       [{ n: 'Sombra', d: 'Ataque +1 y Protección +1 en todas las caras', a: all(plusAll('atk'), plusAll('def')) },
-       { n: 'Maestra del engaño', d: 'Trucos +2 y 1 cara más de Esquivar', a: all(plusAll('esp', 2), setLow('esp', 1, 'esquivar', 1)) }]],
+       { n: 'Maestra del engaño', d: 'Trucos +1 y 1 cara de Marcar 4', a: all(plusAll('esp'), setLow('esp', 1, 'marcar', 4)) }]],
   },
   piromante: {
     n: 'Piromante', spr: 'piromante', hp: 13, dc: '#ff6a3a', espK: 'fuego', espN: 'Fuego',
@@ -2590,7 +2593,7 @@ function hearts(hp, max) { return pips(hp, max, { cls: 'mid', row: 20 }); }
 // lo que te viene este turno (golpes y veneno de los enemigos que aún no han actuado)
 function incoming() {
   let inc = 0, poi = C.ppoison;
-  if (C.phase !== 'enemy') for (const e of alive()) if (e.intent && !e.acted) { if (e.stun) continue; if (e.intent.a) inc += Math.max(0, e.intent.a + e.rage - (e.weak || 0)) * (e.multi || 1); poi += e.intent.p + e.intent.q; }
+  if (C.phase !== 'enemy') for (const e of alive()) if (e.intent && !e.acted) { if (e.stun) continue; if (e.intent.a && !e.smoke) inc += Math.max(0, e.intent.a + e.rage - (e.weak || 0)) * (e.multi || 1); poi += e.intent.p + (e.smoke ? 0 : e.intent.q); }
   return { inc, poi };
 }
 
@@ -3221,7 +3224,7 @@ async function newTurn() {
   C.rerolls = 2 + (has('trebol') ? 1 : 0) + (C.turn === 1 && has('reloj') ? 1 : 0);
   C.thorns = has('raiz') ? 1 : 0;
   C.frozen = C.freezeNext || {}; C.freezeNext = {}; C.dodge = false; C.disc = {};
-  for (const e of C.en) { e.stun = false; e.weak = 0; e.mark = 0; }
+  for (const e of C.en) { e.stun = false; e.weak = 0; e.smoke = false; e.mark = Math.max(0, (e.mark || 0) - 1); }
   for (const e of C.en) { e.acted = false; e.die = Tuto.on && C.turn === 1 ? Math.max(0, e.f.indexOf('a2')) : R(0, 5); e.intent = parseFace(e.f[e.die]); e.block = e.intent.b; }
   // los que protegen a un aliado le dan el escudo ya (al más herido; si está solo, a sí mismo)
   for (const e of C.en) if (e.intent.g) {
@@ -3376,8 +3379,11 @@ async function useDie(d, t) {
     t.weak += f.v; fl(t, 'DÉBIL -' + f.v, '#c0a0ff');
     Tips.show('debilitar', 'Debilitado: este turno pega ' + f.v + ' menos.', null);
   } else if (f.k === 'marcar') {
-    t.mark += f.v; fl(t, 'MARCADO +' + f.v, '#ff9a5a');
-    Tips.show('marcar', 'Marcado: este turno cada golpe que le des hace +' + t.mark + '. Úsalo antes que el ataque.', null);
+    t.mark += f.v; fl(t, 'MARCA ' + t.mark, '#ff9a5a');
+    Tips.show('marcar', 'Marcado: cada golpe que le des hace +' + t.mark + '. La marca se acumula y baja 1 cada turno. Úsala antes que el ataque.', null);
+  } else if (f.k === 'humo') {
+    t.smoke = true; fl(t, '¡HUMO!', '#b8b8c8');
+    Tips.show('humo', 'Con el humo no te ve: este turno no te puede atacar, pero sí protegerse, curar o invocar.', null);
   } else if (f.k === 'esquivar') {
     C.dodge = true; fl('hero', 'ESQUIVAR', '#a0e0ff');
     Tips.show('esquivar', 'El primer golpe que te den este turno no te hará daño.', null);
@@ -3460,15 +3466,15 @@ async function deaths() {
 // después a todos y por último los ataques a un enemigo al azar) y termina el turno
 async function autoPlay() {
   if (!C || C.phase !== 'use' || C.busy) return;
-  const ord = f => ['furia', 'doble'].includes(f.k) ? 0 : ['aturdir', 'debilitar', 'marcar', 'robar'].includes(f.k) ? 1 : targetType(f) === 'self' ? 2 : targetType(f) === 'all' ? 3 : f.k === 'contagio' ? 5 : 4;
-  const threat = e => e.stun ? -1 : (e.intent ? Math.max(0, e.intent.a + e.rage - (e.weak || 0)) * (e.multi || 1) + e.intent.p + e.intent.q : 0);
+  const ord = f => ['furia', 'doble'].includes(f.k) ? 0 : ['aturdir', 'debilitar', 'humo', 'marcar', 'robar'].includes(f.k) ? 1 : targetType(f) === 'self' ? 2 : targetType(f) === 'all' ? 3 : f.k === 'contagio' ? 5 : 4;
+  const threat = e => e.stun ? -1 : (e.intent ? (e.smoke ? 0 : Math.max(0, e.intent.a + e.rage - (e.weak || 0)) * (e.multi || 1) + e.intent.q) + e.intent.p : 0);
   for (let n = 0; n < 4 && C && C.phase === 'use' && !C.won; n++) {
     const left = effFaces().fs.filter(f => !C.used[f.d] && !blankF(f) && f.k !== 'rapidez').sort((a, b) => ord(a) - ord(b));
     const al = alive();
     if (!left.length || !al.length) break;
     const f = left[0], tt = targetType(f), by = (fn) => al.slice().sort((a, b) => fn(b) - fn(a))[0];
     const tgt = tt === 'self' ? 'hero' : tt === 'all' ? al[0]
-      : f.k === 'aturdir' || f.k === 'debilitar' ? by(threat) : f.k === 'marcar' ? by(e => -e.hp) : f.k === 'robar' ? by(e => e.block)
+      : f.k === 'aturdir' || f.k === 'debilitar' || f.k === 'humo' ? by(threat) : f.k === 'marcar' ? by(e => (e.mark ? 100 : 0) - e.hp) : f.k === 'robar' ? by(e => e.block)
       : f.k === 'contagio' ? by(e => e.poison) : (al.find(e => e.mark) || pick(al));
     await useDie(f.d, tgt);
     await sleep(160);
@@ -3492,7 +3498,8 @@ async function endTurn() {
     if (e.stun) { fl(e, 'Aturdido', '#f8d84a'); e.acted = true; const sd0 = !FAST && Scene.edie(e); if (sd0) sd0.fade = performance.now(); cRender(); await sleep(380); continue; }
     const it = e.intent, sd = !FAST && Scene.edie(e);
     if (sd) sd.sel = true;
-    if (it.a) for (let m = 0; m < (e.multi || 1) && e.hp > 0; m++) {
+    if ((it.a || it.q) && e.smoke) { fl(e, 'No te ve', '#b8b8c8'); }
+    if (it.a && !e.smoke) for (let m = 0; m < (e.multi || 1) && e.hp > 0; m++) {
       let dmg = Math.max(0, it.a + e.rage - (e.weak || 0));
       const ab = Math.min(C.block, dmg); C.block -= ab; dmg -= ab;
       if (dmg > 0 && C.dodge) { C.dodge = false; dmg = 0; fl('hero', '¡ESQUIVADO!', '#a0e0ff'); }
@@ -3503,7 +3510,7 @@ async function endTurn() {
       if (C.thorns) hitEnemy(e, C.thorns, true, '#c0d0ff');
       if (e.multi > 1) { Tips.show('multi', 'Tiene tres cabezas: su ataque golpea ' + e.multi + ' veces (cada golpe gasta protección).', null); if (m < e.multi - 1) { cRender(); await sleep(260); } }
     }
-    if (it.q) {
+    if (it.q && !e.smoke) {
       if (!FAST) Scene.lunge(e, 'hero');
       run.hp -= it.q; fl('hero', '-' + it.q + ' fuego', '#ffb040', true);
       Tips.show('breath', 'Su fuego atraviesa tu protección.', null);
@@ -3532,7 +3539,8 @@ function intentHTML(e) {
   const it = e.intent; if (!it || C.phase === 'enemy') return '<span style="color:var(--dim)">…</span>';
   if (e.stun) return `<span style="color:#f8d84a">${sp('aturdir', 2)}aturdido</span>`;
   const p = [];
-  if (it.a) p.push(`<span style="color:#ff8a8a">${sp('golpe', 2)}${Math.max(0, it.a - (e.weak || 0))}${e.multi > 1 ? '×' + e.multi : ''}${e.rage ? `<span class="rg">+${e.rage}${sp('furia', 1)}</span>` : ''}</span>`);
+  if ((it.a || it.q) && e.smoke) p.push(`<span style="color:#b8b8c8">${sp('humo', 2)}</span>`);
+  else if (it.a) p.push(`<span style="color:#ff8a8a">${sp('golpe', 2)}${Math.max(0, it.a - (e.weak || 0))}${e.multi > 1 ? '×' + e.multi : ''}${e.rage ? `<span class="rg">+${e.rage}${sp('furia', 1)}</span>` : ''}</span>`);
   if (it.b) p.push(`<span style="color:#8ab8ff">${sp('escudo', 2)}${it.b}</span>`);
   if (it.p) p.push(`<span style="color:#7aea7a">${sp('veneno', 2)}${it.p}</span>`);
   if (it.h) p.push(`<span style="color:#ff8a8a">${sp('corazon', 2)}+${it.h}</span>`);
@@ -3543,7 +3551,7 @@ function intentHTML(e) {
   if (it.k) p.push(`<span style="color:#9ae0ff">${sp('hielo', 2)}${it.k > 1 ? it.k : ''}</span>`);
   if (it.g) p.push(`<span style="color:#8ab8ff">${sp('escolta', 2)}${it.g}</span>`);
   if (it.l) p.push(`<span style="color:#7aea7a">${sp('corazon', 2)}+${it.l}</span>`);
-  if (it.q) p.push(`<span style="color:#ffb040">${sp('fuego', 2)}${it.q}</span>`);
+  if (it.q && !e.smoke) p.push(`<span style="color:#ffb040">${sp('fuego', 2)}${it.q}</span>`);
   return p.join('') || '<span style="color:var(--dim)">nada</span>';
 }
 function intentText(it, e) {
@@ -3554,6 +3562,7 @@ function intentText(it, e) {
   if (it.k) p.push(`congela ${it.k > 1 ? it.k + ' de tus dados' : 'uno de tus dados'} el próximo turno`); if (it.g) p.push(`protege ${it.g} a ${e && e.gTo ? e.gTo : 'un aliado'}`); if (it.l) p.push(`cura ${it.l} al aliado más herido`); if (it.q) p.push(`lanza fuego ${it.q} (atraviesa tu protección)`);
   return p.join(', ') || 'nada';
 }
+function badgeS(ico, v, col) { return `<span class="bs" style="color:${col}">${sp(ico, 1)}${v}</span>`; }
 function badge(ico, v, col) { return `<span style="color:${col}">${sp(ico, 2)}${v}</span>`; }
 function dieText(f) {
   const kw = KW[f.k];
@@ -3621,7 +3630,7 @@ function cRender() {
     const cx = n === 1 ? bw / 2 : bw * (k + .5) / n;
     const row = e.max <= 12 ? e.max : live.length === 1 ? 35 : live.length === 2 ? 25 : 16;
     band += `<div class="ecard ${can ? 'pick' : f ? 'nope' : ''}" id="ec-${i}" style="left:${cx}px;width:${w}px" onclick="G.tapEnemy(${i})">
-      <div class="ec-top"><span class="nm">${e.n}</span>${e.boom ? badge('explosion', e.boom, '#f08a2a') : ''}${e.stolen ? badge('moneda', e.stolen, '#f8d84a') : ''}${e.spines ? badge('espinas', e.spines, '#c0d0ff') : ''}${e.mark ? badge('marcar', '+' + e.mark, '#ff9a5a') : ''}${e.weak ? badge('debilitar', '-' + e.weak, '#c0a0ff') : ''}<span class="intent">${intentHTML(e)}</span></div>
+      <div class="ec-top"><span class="nm">${e.n}</span>${e.boom ? badgeS('explosion', e.boom, '#f08a2a') : ''}${e.stolen ? badgeS('moneda', e.stolen, '#f8d84a') : ''}${e.spines ? badgeS('espinas', e.spines, '#c0d0ff') : ''}${e.mark ? badgeS('marcar', '+' + e.mark, '#ff9a5a') : ''}${e.weak ? badgeS('debilitar', '-' + e.weak, '#c0a0ff') : ''}<span class="intent">${intentHTML(e)}</span></div>
       <div class="ec-hp">${pips(e.hp, e.max, { blk: e.block, inc: 0, poi: e.poison, row: Math.max(4, Math.min(Math.max(row, e.max <= 12 ? e.max : Math.ceil(e.max / 2)), Math.floor((w - 12 - 6 * (String(e.max).length * 2 + 1) * 1.0 - 8) / 5))), cls: 'en' })}<span class="hpn">${Math.max(0, e.hp)}/${e.max}</span></div></div>`;
   });
   const eb = $('#eband'); eb.innerHTML = band;
