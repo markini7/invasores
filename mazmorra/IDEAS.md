@@ -68,3 +68,13 @@ Problema: si un dado solo puede sacar "1 de daño", volver a tirarlo no tiene gr
 - **Clériga, dado especial (propuesta de Marcos)**: vacía · Luz 2 · Luz 2 · Juicio 1 · Juicio 2 · Juicio 2. **Juicio X**: X de daño a un enemigo, el doble si ese enemigo te va a atacar este turno. Sustituye a Castigo (que era igual que Fuego y Perforar) y quita Aturdir (que se parecía al Humo). Vigilar: si nadie ataca, Juicio pega poco; si se queda corta, subir una cara a 3. Evoluciones: Inquisidora con 2 caras de Juicio 3; Sacerdotisa con todo el dado +1.
 - **Repetidas por arreglar**: Perforar / Fuego / Castigo (las tres atraviesan protección); Barrido / Explosión; Humo / Debilitar. Propuestas: Fuego que se aviva (+1 por cada Fuego del combate), Ceniza (le quitas toda la protección) en lugar de Debilitar, quitar Barrido de la forja.
 - **Héroes desbloqueables**: empezar solo con el Caballero e ir desbloqueando los demás. Cada héroe nuevo con sus propios dados de Ataque y Protección, no solo el especial. Primera en rehacerse entera: la Clériga (Ataque con Golpe y Juicio; Protección con Escudo y una Luz; el especial con una dinámica nueva).
+
+### Clériga rehecha entera (cuando cada héroe tenga sus propios dados) — sustituye a la propuesta de arriba
+
+- **Ataque**: vacía · Golpe 1 · Golpe 2 · Juicio 1 · Juicio 1 · Juicio 2. **Juicio X**: X de daño a un enemigo, el doble si ese enemigo te va a atacar este turno.
+- **Protección**: vacía · vacía · vacía · Escudo 1 · Escudo 1 · Luz 2.
+- **Especial (Fe)**: vacía · Bendición 1 · Bendición 1 · Bendición 2 · Penitencia · Penitencia.
+  - **Bendición X**: +X a tu dado de Protección este turno (escudo o curación). Es la «furia» de la defensa.
+  - **Penitencia**: tu ataque hace el doble este turno, pero el turno siguiente no tiras el dado especial (un dado menos para parejas y tríos).
+  - Las caras con riesgo nunca son obligatorias: «Auto» solo las usa si le conviene y el jugador puede dejarlas sin usar.
+- Descartadas: Milagros (obligan a pensar varios turnos), Consagrar (inútil si ya te sale Juicio), Sacrificio con daño a ti mismo.
