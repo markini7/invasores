@@ -307,6 +307,8 @@ canvas.px3d{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
 .evo-top h1{font-size:15px;text-align:left}
 .evo-scr .evo-opt{flex-direction:row;align-items:center;gap:12px;padding:12px 12px 14px}
 .evo-skin{flex:none;width:64px;display:flex;justify-content:center}
+.evo-pick{padding:9px 8px;font-size:9px}
+.evo-d .fc.same{cursor:pointer}
 .evo-r{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
 .evo-scr .evo-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .evo-scr .evo-h b{font-size:10px}
@@ -3143,17 +3145,18 @@ function relicChoice(title, after) {
 }
 function evolve(after) {
   const opts = H().evo[run.floor];
-  S = { scr: 'evolve', opts, after };
+  S = { scr: 'evolve', opts, after, sims: opts.map(o => { const sim = clone(run); o.a(sim); return sim; }) };
   app.innerHTML = `<div class="evo-scr">${hud()}
     <div class="evo-top"><h1>¡Evolución!</h1><span class="t">${run.cls} elige su camino</span></div>
     ${opts.map((o, i) => evoOption(o, i)).join('')}
     ${buildPanel()}</div>`;
 }
 function evoOption(o, i) {
-  const sim = clone(run); o.a(sim);
-  const rows = DKEYS.filter(d => sim.dice[d].some((f, j) => f.k !== run.dice[d][j].k || f.v !== run.dice[d][j].v)).map(d => `<div class="drow"><div class="lb">${DN(d)}</div>${sim.dice[d].map((f, j) => faceHTML(f, d, { cls: f.k !== run.dice[d][j].k || f.v !== run.dice[d][j].v ? 'chg' : 'same' })).join('')}</div>`).join('');
+  const sim = S.sims[i];
+  // las caras se pueden tocar para ver qué hacen; para elegir, el botón
+  const rows = DKEYS.filter(d => sim.dice[d].some((f, j) => f.k !== run.dice[d][j].k || f.v !== run.dice[d][j].v)).map(d => `<div class="drow"><div class="lb">${DN(d)}</div>${sim.dice[d].map((f, j) => faceHTML(f, d, { cls: f.k !== run.dice[d][j].k || f.v !== run.dice[d][j].v ? 'chg' : 'same', click: `G.evf(event,${i},'${d}',${j})` })).join('')}</div>`).join('');
   const hp = sim.maxHp - run.maxHp;
-  return `<button class="btn evo-opt" onclick="G.evolve(${i})"><div class="evo-skin">${sp3(skinFor(run.hero, (run.evo || []).concat(evoId(o.n))), 4, '', .5)}</div><div class="evo-r"><div class="evo-h"><b>${o.n}</b>${hp ? `<span class="evo-hp">+${hp} de vida</span>` : ''}</div><div class="col evo-d">${rows}</div></div></button>`;
+  return `<div class="panel evo-opt"><div class="evo-skin">${sp3(skinFor(run.hero, (run.evo || []).concat(evoId(o.n))), 4, '', .5)}</div><div class="evo-r"><div class="evo-h"><b>${o.n}</b>${hp ? `<span class="evo-hp">+${hp} de vida</span>` : ''}</div><div class="col evo-d">${rows}</div><button class="btn pri evo-pick" onclick="G.evolve(${i})">Elegir</button></div></div>`;
 }
 function nextFloor() {
   run.floor++; run.step = 0; run.doors = genDoors(0); save(); floorIntro();
@@ -3744,6 +3747,7 @@ const G = {
     else if (C.phase === 'roll') G.roll();
   },
   album: () => albumScreen(),
+  evf: (ev, i, d, j) => { if (ev) ev.stopPropagation(); const f = S.sims && S.sims[i].dice[d][j]; if (f) showTip(ev.currentTarget, faceInfo(d, f)); },
   face: (ev, d, i) => { if (ev) ev.stopPropagation(); const f = run && run.dice[d][i]; if (f) showTip(ev.currentTarget, f.cursed ? 'Maldita: esta cara está vacía hasta que acabe el combate.' : faceInfo(d, f)); },
   stats: () => statsScreen(),
   cardOk: () => { const a = S.after; a && a(); },
