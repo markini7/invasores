@@ -78,3 +78,11 @@ Problema: si un dado solo puede sacar "1 de daño", volver a tirarlo no tiene gr
   - **Penitencia**: tu ataque hace el doble este turno, pero el turno siguiente no tiras el dado especial (un dado menos para parejas y tríos).
   - Las caras con riesgo nunca son obligatorias: «Auto» solo las usa si le conviene y el jugador puede dejarlas sin usar.
 - Descartadas: Milagros (obligan a pensar varios turnos), Consagrar (inútil si ya te sale Juicio), Sacrificio con daño a ti mismo.
+
+### Caras vacías con tipo escondido (para la Clériga rehecha y en general)
+
+- En combate y en «Tu build» la cara vacía no muestra nada. Al mejorar una cara (forja, hoguera, premios, eventos), las vacías se ven medio transparentes con su tipo a 0 («Escudo 0», «Luz 0»), para saber en qué se convierten.
+- Clériga, repartido para que al mejorar desbloquees un poco de todo:
+  - Protección: Escudo 1 · Luz 1 · vacía (Escudo) · vacía (Luz) · vacía (Escudo) · vacía (Luz) → 3 de cada al final.
+  - Ataque: Golpe 1 · Golpe 2 · Juicio 1 · Juicio 1 · Juicio 2 · vacía (Golpe) → 3 de cada.
+  - Especial: Bendición 1 · Bendición 1 · Bendición 2 · Penitencia · Penitencia · vacía (Bendición) (Penitencia no tiene número, no puede salir de una vacía).
