@@ -1213,7 +1213,7 @@ const mirror = (cx, f) => { f(1, x => x); f(-1, x => 2 * cx - x); };
 
 // --- héroes
 function mKnight(M, o = {}) {
-  const pal = o.t1 === 'paladin', bar = o.t1 === 'barbaro';
+  const pal = o.t1 === 'paladin' || o.t1 === 'guardian', bar = o.t1 === 'barbaro';
   const ar = o.dark ? 'G' : pal ? 'w' : 'g', ad = o.dark ? 'k' : pal ? 'g' : 'G', tb = o.dark ? 'R' : pal ? 'w' : 'b', bl = o.dark ? 'R' : 'w';
   if (o.dark) M.box(5, 4, 2, 10, 13, 3, 'R');                       // capa
   M.box(5, 0, 5, 6, 5, 7, bar ? 'N' : ad); M.box(9, 0, 5, 10, 5, 7, bar ? 'N' : ad);         // piernas
@@ -1322,6 +1322,7 @@ function mDoctor(M, o = {}) {
 const EVO_ACC = {
   campeon: M => { M.box(5, 3, 2, 10, 13, 3, 'R'); M.box(4, 12, 3, 11, 13, 4, 'R'); M.ring(8, 17.8, 6, 2.7, .45, 'e'); },
   senordelaguerra: M => { M.cap(10.6, 5, 2.4, 10.6, 23, 2.4, .4, 'n'); M.box(11, 18, 2, 14, 22, 2, 'R'); M.px(12, 20, 2, 'y'); M.px(13, 20, 2, 'y'); M.px(4, 14, 6, 'k'); M.px(11, 14, 6, 'k'); },
+  murodehierro: M => { M.box(0, 1, 8, 3, 13, 9, 'G'); M.box(1, 2, 9, 2, 12, 9, 'g'); M.px(1, 7, 10, 'y'); M.px(2, 7, 10, 'y'); M.ring(8, 17.8, 6, 2.7, .45, 'G'); },
   graninquisidora: M => { M.ell(8, 1.2, 6, 4.6, 1.6, 4.6, 'R'); M.box(6, 18, 6, 10, 21, 6, 'R'); M.box(7, 21, 6, 9, 22, 6, 'R'); M.px(8, 20, 7, 'y'); M.px(8, 19, 7, 'y'); M.px(7, 19, 7, 'y'); M.px(9, 19, 7, 'y'); },
   paladina: M => { M.ell(5, 11.6, 6, 1.8, 1.2, 1.8, 'g'); M.ell(11, 11.6, 6, 1.8, 1.2, 1.8, 'g'); M.box(1, 4, 7, 3, 10, 9, 'g'); M.box(2, 5, 9, 2, 9, 9, 'y'); M.box(1, 7, 9, 3, 7, 9, 'y'); },
   santa: M => mirror(8, (s, X) => { M.ell(X(2.4), 13.2, 3.2, 2.4, 4.4, .6, 'y', (x, y) => y > 9.4); M.ell(X(2), 15, 3.2, 1.4, 2.4, .6, 'w', (x, y) => y > 13); }),
@@ -2343,10 +2344,14 @@ const HEROES = {
     d: 'Duro y directo. Su Furia suma daño a cada golpe y su Rayo hace que pegue dos veces.',
     esp: [F('furia', 0), F('furia', 0), F('furia', 1), F('furia', 1), F('furia', 2), F('doble', 2)],
     evo: [
-      [{ n: 'Paladín', d: 'Protección +1 en todas las caras, 2 caras de Luz y +3 de vida', a: all(plusAll('def'), setLow('esp', 2, 'luz', 2), hpUp(3)) },
-       { n: 'Bárbaro', d: 'Furia +1 en todas las caras y +1 a tus 2 peores caras de ataque', a: all(plusAll('esp'), lowUp('atk', 2)) }],
-      [{ n: 'Campeón', d: 'Ataque +1 en todas las caras y +5 de vida', a: all(plusAll('atk'), hpUp(5)) },
-       { n: 'Señor de la guerra', d: '2 caras de Barrido 3 en ataque y Furia +1', a: all(setLow('atk', 2, 'barrido', 3), plusAll('esp')) }]],
+      [{ n: 'Bárbaro', d: 'Desbloquea el Barrido: tus 2 peores caras de Ataque pasan a Barrido 2 (golpea a todos)', a: setLow('atk', 2, 'barrido', 2) },
+       { n: 'Guardián', d: 'Desbloquea las Espinas: tus 3 peores caras de Protección pasan a Espinas 1 (devuelven 1 a quien te pegue)', a: setLow('def', 3, 'espinas', 1) }],
+      { barbaro: [
+          { n: 'Señor de la guerra', d: 'Tus Barridos +1', a: r => r.dice.atk.forEach(f => { if (f.k === 'barrido') f.v += 1; }) },
+          { n: 'Campeón', d: 'Desbloquea también las Espinas: tus 3 peores caras de Protección pasan a Espinas 1', a: setLow('def', 3, 'espinas', 1) }],
+        guardian: [
+          { n: 'Muro de hierro', d: 'Tus Espinas +1', a: r => r.dice.def.forEach(f => { if (f.k === 'espinas') f.v += 1; }) },
+          { n: 'Campeón', d: 'Desbloquea también el Barrido: tus 2 peores caras de Ataque pasan a Barrido 2', a: setLow('atk', 2, 'barrido', 2) }] }],
   },
   clerigo: {
     n: 'Clériga', spr: 'clerigo', hp: 15, dc: '#f8d84a', espK: 'bendicion', espN: 'Fe',
