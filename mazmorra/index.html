@@ -2311,7 +2311,7 @@ const KW = {
   debilitar: { n: 'Debilitar', ico: 'debilitar', col: '#c0a0ff',                         x: v => `ese enemigo pega ${v} menos este turno` },
   marcar:    { n: 'Marcar',    ico: 'marcar',    col: '#ff9a5a',                         x: v => `ese enemigo recibe +${v} de cada golpe; se acumula y baja 1 cada turno` },
   juicio:    { n: 'Juicio',    ico: 'juicio',    col: '#fff0a0', dmg: 1, judge: 1,       x: v => `${v} de daño, el doble si ese enemigo te va a atacar este turno` },
-  bendicion: { n: 'Bendición', ico: 'bendicion', col: '#a0e8ff',                         x: v => `+${v} a tu dado de Protección este turno (escudo o curación); si salió vacío, +${v} de protección` },
+  bendicion: { n: 'Bendición', ico: 'bendicion', col: '#a0e8ff',                         x: v => `+${v} a tu dado de Protección este turno (escudo o curación)` },
   penitencia: { n: 'Penitencia', ico: 'penitencia', col: '#ff9a9a', nonum: 1,            x: () => 'tu ataque hace el doble este turno, pero el turno siguiente no tiras el dado especial' },
   humo:      { n: 'Humo',      ico: 'humo',      col: '#b8b8c8', nonum: 1,               x: () => 'ese enemigo no te puede atacar este turno (sus otros efectos sí funcionan)' },
   esquivar:  { n: 'Esquivar',  ico: 'esquivar',  col: '#a0e0ff', nonum: 1,               x: () => 'el primer golpe que te den este turno no te hace daño' },
@@ -2351,14 +2351,14 @@ const HEROES = {
   clerigo: {
     n: 'Clériga', spr: 'clerigo', hp: 15, dc: '#f8d84a', espK: 'bendicion', espN: 'Fe',
     d: 'Bendice su protección y, con Penitencia, pega el doble a cambio de su dado especial. Al evolucionar desbloquea el Juicio o la Luz.',
-    atk: [1, 2, 2, 2, 3, 3],
+    defF: [F('escudo', 1), F('escudo', 1), F('escudo', 1), F('escudo', 1), F('escudo', 0), F('escudo', 0)],
     esp: [F('bendicion', 1), F('bendicion', 1), F('bendicion', 2), F('penitencia', 1), F('penitencia', 1), F('bendicion', 0)],
     evo: [
       [{ n: 'Inquisidora', d: 'Desbloquea el Juicio: tus 3 peores caras de Ataque pasan a Juicio 2 (el doble contra quien te va a atacar)', a: setLow('atk', 3, 'juicio', 2) },
-       { n: 'Sacerdotisa', d: 'Desbloquea la Luz: 3 caras vacías de Protección pasan a Luz 2', a: setLow('def', 3, 'luz', 2) }],
+       { n: 'Sacerdotisa', d: 'Desbloquea la Luz: tus 3 peores caras de Protección pasan a Luz 2', a: setLow('def', 3, 'luz', 2) }],
       { inquisidora: [
           { n: 'Gran Inquisidora', d: 'Todos tus Juicios +2', a: r => r.dice.atk.forEach(f => { if (f.k === 'juicio') f.v += 2; }) },
-          { n: 'Paladina', d: 'Desbloquea también la Luz: 3 caras de Protección pasan a Luz 2', a: setLow('def', 3, 'luz', 2) }],
+          { n: 'Paladina', d: 'Desbloquea también la Luz: tus 3 peores caras de Protección pasan a Luz 2', a: setLow('def', 3, 'luz', 2) }],
         sacerdotisa: [
           { n: 'Santa', d: 'Tus Luces +2 y tus Escudos +1', a: r => r.dice.def.forEach(f => { if (f.k === 'luz') f.v += 2; else if (f.k === 'escudo' && f.v > 0) f.v += 1; }) },
           { n: 'Paladina', d: 'Desbloquea también el Juicio: tus 3 peores caras de Ataque pasan a Juicio 2', a: setLow('atk', 3, 'juicio', 2) }] }],
@@ -3433,11 +3433,8 @@ async function useDie(d, t) {
   } else if (f.k === 'furia') {
     C.furia += f.v; fl('hero', 'FURIA +' + f.v, '#ff7050');
   } else if (f.k === 'bendicion') {
-    // si tu Protección ya salió vacía o ya la usaste, la Bendición te protege directamente
-    const df = effFaces().fs[1];
-    if (C.used.def || blankF(df)) { C.block += f.v; fl('hero', '+' + f.v + ' prot.', '#8ab8ff'); }
-    else { C.bless += f.v; fl('hero', 'BENDICIÓN +' + f.v, '#a0e8ff'); }
-    Tips.show('bendicion', 'La Bendición suma a tu dado de Protección de este turno. Si ese dado salió vacío, te protege directamente.', null);
+    C.bless += f.v; fl('hero', 'BENDICIÓN +' + f.v, '#a0e8ff');
+    Tips.show('bendicion', 'La Bendición suma a tu dado de Protección de este turno. Úsala antes que la protección.', null);
   } else if (f.k === 'penitencia') {
     C.pen = true; C.penNext = true; fl('hero', '¡PENITENCIA!', '#ff9a9a');
     Tips.show('penitencia', 'Penitencia: tu ataque de este turno hace el doble, pero el turno que viene no tendrás dado especial.', null);
