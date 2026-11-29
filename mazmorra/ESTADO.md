@@ -18,11 +18,11 @@ Documento para retomar el trabajo en una conversación nueva. Léelo entero ante
 - Tras cada cambio: comprobar con capturas (Playwright, 390×844) y con el bot de pruebas; después publicar en `main` y decir qué versión (`v0.N`) deben ver en el menú.
 - Nada de botones abajo para volver: **"← Volver" arriba** y **✕ arriba** en las ventanas.
 
-## El juego hoy (v0.55)
+## El juego hoy (v0.56)
 
 - **Héroes** (Ataque y Protección iguales para todos; cambia el especial, siempre con 2 o más tipos de cara):
   - Caballero · Furia: vacía, vacía, Furia 1, Furia 1, Furia 2, Rayo 2.
-  - **Clériga (con sus propios tres dados, `atkF`/`defF`)**: Ataque Golpe 1, Golpe 2, Juicio 1, Juicio 1, Juicio 2, vacía (Golpe). Protección Escudo 1, Luz 1 y cuatro vacías (2 Escudo, 2 Luz). Fe: Bendición 1, Bendición 1, Bendición 2, Penitencia, Penitencia, vacía (Bendición). Juicio X: el doble contra quien te va a atacar. Bendición X: +X al dado de Protección este turno. Penitencia: tu ataque hace el doble y el turno siguiente no tiras el dado especial.
+  - **Clériga**: Ataque Golpe 1, 2, 2, 2, 3, 3; Protección normal; Fe: Bendición 1, 1, 2, Penitencia, Penitencia, vacía (Bendición). Bendición X: +X a tu dado de Protección este turno (si salió vacío o ya lo usaste, +X de protección directa). Penitencia: tu ataque hace el doble y el turno siguiente no tiras el dado especial. **Árbol de evoluciones**: Inquisidora (3 peores caras de Ataque → Juicio 2) o Sacerdotisa (3 vacías de Protección → Luz 2); después, desde Inquisidora: Gran Inquisidora (Juicios +2) o Paladina (desbloquea la Luz); desde Sacerdotisa: Santa (Luces +2, Escudos +1) o Paladina (desbloquea el Juicio). La segunda evolución puede depender de la primera: `evo[1]` es un objeto con una lista de opciones por cada primera evolución.
   - Pícara · Trucos: vacía, Marcar 1, Marcar 2, Humo, Humo, Robar 3.
   - Piromante · Fuego: vacía, Fuego 1, Fuego 2, Fuego 3, Explosión 1, Debilitar 2.
   - Doctor de la Plaga · Peste (desde el principio): vacía, Veneno 1, Veneno 2, Nube tóxica 1, Contagio, Antídoto 2.

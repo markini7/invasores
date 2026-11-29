@@ -379,7 +379,7 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 const clone = o => JSON.parse(JSON.stringify(o));
 const $ = s => document.querySelector(s);
 const SK = 'mazmorra_run', BK = 'mazmorra_best';
-const VERSION = 'v0.55'; // la pone scripts/sync-game.js al publicar
+const VERSION = 'v0.56'; // la pone scripts/sync-game.js al publicar
 
 // ---------------------------------------------------------- pixel art
 const PAL = { k: '#1a1020', w: '#f4f0e8', g: '#9a9aac', G: '#55556a', r: '#e04848', R: '#8a2030', o: '#f08a2a', y: '#f8d84a', Y: '#b8882a', b: '#4a8ae8', B: '#24407a', c: '#7ae0f4', e: '#5ad05a', E: '#24742e', p: '#b070e0', P: '#5e3090', s: '#f2b890', S: '#b87050', n: '#9a6430', N: '#4e2c18', m: '#ee90cc' };
@@ -1326,6 +1326,8 @@ function mDoctor(M, o = {}) {
 const EVO_ACC = {
   campeon: M => { M.box(5, 3, 2, 10, 13, 3, 'R'); M.box(4, 12, 3, 11, 13, 4, 'R'); M.ring(8, 17.8, 6, 2.7, .45, 'e'); },
   senordelaguerra: M => { M.cap(10.6, 5, 2.4, 10.6, 23, 2.4, .4, 'n'); M.box(11, 18, 2, 14, 22, 2, 'R'); M.px(12, 20, 2, 'y'); M.px(13, 20, 2, 'y'); M.px(4, 14, 6, 'k'); M.px(11, 14, 6, 'k'); },
+  graninquisidora: M => { M.ell(8, 1.2, 6, 4.6, 1.6, 4.6, 'R'); M.box(6, 18, 6, 10, 21, 6, 'R'); M.box(7, 21, 6, 9, 22, 6, 'R'); M.px(8, 20, 7, 'y'); M.px(8, 19, 7, 'y'); M.px(7, 19, 7, 'y'); M.px(9, 19, 7, 'y'); },
+  paladina: M => { M.ell(5, 11.6, 6, 1.8, 1.2, 1.8, 'g'); M.ell(11, 11.6, 6, 1.8, 1.2, 1.8, 'g'); M.box(1, 4, 7, 3, 10, 9, 'g'); M.box(2, 5, 9, 2, 9, 9, 'y'); M.box(1, 7, 9, 3, 7, 9, 'y'); },
   santa: M => mirror(8, (s, X) => { M.ell(X(2.4), 13.2, 3.2, 2.4, 4.4, .6, 'y', (x, y) => y > 9.4); M.ell(X(2), 15, 3.2, 1.4, 2.4, .6, 'w', (x, y) => y > 13); }),
   martillosagrado: M => { M.box(10, 14, 6, 14, 17, 9, 'g'); M.box(10, 17, 6, 14, 17, 9, 'w'); M.px(12, 15, 10, 'y'); M.ell(4.8, 12.8, 6, 1.7, 1.2, 1.7, 'g'); M.ell(11.2, 12.8, 6, 1.7, 1.2, 1.7, 'g'); },
   sombra: M => { M.ell(8, 1.2, 6, 4.6, 1.8, 4.6, 'P'); M.ell(8, 3, 6, 3.6, 1, 3.6, 'P', (x, y, z) => (Math.floor(x) + Math.floor(z)) % 2 === 0); M.px(6, 14, 9, 'c'); M.px(9, 14, 9, 'c'); },
@@ -2313,7 +2315,7 @@ const KW = {
   debilitar: { n: 'Debilitar', ico: 'debilitar', col: '#c0a0ff',                         x: v => `ese enemigo pega ${v} menos este turno` },
   marcar:    { n: 'Marcar',    ico: 'marcar',    col: '#ff9a5a',                         x: v => `ese enemigo recibe +${v} de cada golpe; se acumula y baja 1 cada turno` },
   juicio:    { n: 'Juicio',    ico: 'juicio',    col: '#fff0a0', dmg: 1, judge: 1,       x: v => `${v} de daño, el doble si ese enemigo te va a atacar este turno` },
-  bendicion: { n: 'Bendición', ico: 'bendicion', col: '#a0e8ff',                         x: v => `+${v} a tu dado de Protección este turno (escudo o curación)` },
+  bendicion: { n: 'Bendición', ico: 'bendicion', col: '#a0e8ff',                         x: v => `+${v} a tu dado de Protección este turno (escudo o curación); si salió vacío, +${v} de protección` },
   penitencia: { n: 'Penitencia', ico: 'penitencia', col: '#ff9a9a', nonum: 1,            x: () => 'tu ataque hace el doble este turno, pero el turno siguiente no tiras el dado especial' },
   humo:      { n: 'Humo',      ico: 'humo',      col: '#b8b8c8', nonum: 1,               x: () => 'ese enemigo no te puede atacar este turno (sus otros efectos sí funcionan)' },
   esquivar:  { n: 'Esquivar',  ico: 'esquivar',  col: '#a0e0ff', nonum: 1,               x: () => 'el primer golpe que te den este turno no te hace daño' },
@@ -2352,15 +2354,18 @@ const HEROES = {
   },
   clerigo: {
     n: 'Clériga', spr: 'clerigo', hp: 15, dc: '#f8d84a', espK: 'bendicion', espN: 'Fe',
-    d: 'Su Juicio pega el doble a quien la va a atacar. Bendice su protección y, con Penitencia, pega el doble a cambio de su dado especial.',
-    atkF: [F('golpe', 1), F('golpe', 2), F('juicio', 1), F('juicio', 1), F('juicio', 2), F('golpe', 0)],
-    defF: [F('escudo', 1), F('luz', 1), F('escudo', 0), F('luz', 0), F('escudo', 0), F('luz', 0)],
+    d: 'Bendice su protección y, con Penitencia, pega el doble a cambio de su dado especial. Al evolucionar desbloquea el Juicio o la Luz.',
+    atk: [1, 2, 2, 2, 3, 3],
     esp: [F('bendicion', 1), F('bendicion', 1), F('bendicion', 2), F('penitencia', 1), F('penitencia', 1), F('bendicion', 0)],
     evo: [
-      [{ n: 'Sacerdotisa', d: 'Protección +1 en todas las caras (se llenan las vacías) y +3 de vida', a: all(plusAll('def'), hpUp(3)) },
-       { n: 'Inquisidora', d: 'Ataque +1 en todas las caras y 2 caras de Juicio 3', a: all(plusAll('atk'), setLow('atk', 2, 'juicio', 3)) }],
-      [{ n: 'Santa', d: 'Protección +1 y Fe +1 en todas las caras', a: all(plusAll('def'), plusAll('esp')) },
-       { n: 'Martillo sagrado', d: '2 caras de Vampiro 4 en ataque', a: setLow('atk', 2, 'vampiro', 4) }]],
+      [{ n: 'Inquisidora', d: 'Desbloquea el Juicio: tus 3 peores caras de Ataque pasan a Juicio 2 (el doble contra quien te va a atacar)', a: setLow('atk', 3, 'juicio', 2) },
+       { n: 'Sacerdotisa', d: 'Desbloquea la Luz: 3 caras vacías de Protección pasan a Luz 2', a: setLow('def', 3, 'luz', 2) }],
+      { inquisidora: [
+          { n: 'Gran Inquisidora', d: 'Todos tus Juicios +2', a: r => r.dice.atk.forEach(f => { if (f.k === 'juicio') f.v += 2; }) },
+          { n: 'Paladina', d: 'Desbloquea también la Luz: 3 caras de Protección pasan a Luz 2', a: setLow('def', 3, 'luz', 2) }],
+        sacerdotisa: [
+          { n: 'Santa', d: 'Tus Luces +2 y tus Escudos +1', a: r => r.dice.def.forEach(f => { if (f.k === 'luz') f.v += 2; else if (f.k === 'escudo' && f.v > 0) f.v += 1; }) },
+          { n: 'Paladina', d: 'Desbloquea también el Juicio: tus 3 peores caras de Ataque pasan a Juicio 2', a: setLow('atk', 3, 'juicio', 2) }] }],
   },
   picaro: {
     n: 'Pícara', spr: 'picaro', hp: 13, dc: '#5ad05a', espK: 'marcar', espN: 'Trucos',
@@ -3171,7 +3176,7 @@ function relicChoice(title, after) {
   addBuild();
 }
 function evolve(after) {
-  const opts = H().evo[run.floor];
+  const tree = H().evo[run.floor], opts = Array.isArray(tree) ? tree : (tree[(run.evo || [])[0]] || Object.values(tree)[0]);
   S = { scr: 'evolve', opts, after, sims: opts.map(o => { const sim = clone(run); o.a(sim); return sim; }) };
   app.innerHTML = `<div class="evo-scr">${hud()}
     <div class="evo-top"><h1>¡Evolución!</h1><span class="t">${run.cls} elige su camino</span></div>
@@ -3432,8 +3437,11 @@ async function useDie(d, t) {
   } else if (f.k === 'furia') {
     C.furia += f.v; fl('hero', 'FURIA +' + f.v, '#ff7050');
   } else if (f.k === 'bendicion') {
-    C.bless += f.v; fl('hero', 'BENDICIÓN +' + f.v, '#a0e8ff');
-    Tips.show('bendicion', 'La Bendición suma a tu dado de Protección de este turno. Úsala antes que la protección.', null);
+    // si tu Protección ya salió vacía o ya la usaste, la Bendición te protege directamente
+    const df = effFaces().fs[1];
+    if (C.used.def || blankF(df)) { C.block += f.v; fl('hero', '+' + f.v + ' prot.', '#8ab8ff'); }
+    else { C.bless += f.v; fl('hero', 'BENDICIÓN +' + f.v, '#a0e8ff'); }
+    Tips.show('bendicion', 'La Bendición suma a tu dado de Protección de este turno. Si ese dado salió vacío, te protege directamente.', null);
   } else if (f.k === 'penitencia') {
     C.pen = true; C.penNext = true; fl('hero', '¡PENITENCIA!', '#ff9a9a');
     Tips.show('penitencia', 'Penitencia: tu ataque de este turno hace el doble, pero el turno que viene no tendrás dado especial.', null);
