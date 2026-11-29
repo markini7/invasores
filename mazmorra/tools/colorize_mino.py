@@ -1,5 +1,6 @@
-# Pinta el minotauro por partes (cuernos, cara, ojos, pelaje, taparrabos, arma, pezuñas),
+# Pinta el minotauro por partes (cuernos, cara, ojos, pelo, piel, taparrabos, hacha, pezuñas),
 # usando lo claro u oscuro del modelo original para el sombreado dentro de cada parte.
+# Entrada: el modelo convertido mirando al frente (+z).  Uso: colorize_mino.py entrada.json salida.json
 import sys, json, numpy as np
 d = json.load(open(sys.argv[1])); W, H, D = d['W'], d['H'], d['D']
 pal = np.array([[int(c[i:i+2], 16) for i in (1, 3, 5)] for c in d['pal']], float)
@@ -16,39 +17,38 @@ R = {   # gamas de oscuro a claro
   'madera': ['#2e1a0c', '#5a3818', '#84562a', '#a87440'],
   'metal':  ['#2a3038', '#56606a', '#8a96a0', '#c8d2d8'],
   'pezuna': ['#0c0a0a', '#221c1a', '#3a302a', '#52463c'],
-  'piedra': ['#1e1e24', '#34343e', '#4c4c58', '#686874'],
 }
-front = np.full((H, W), -1)
+front = np.full((H, W), -1); back = np.full((H, W), D)
 for y in range(H):
     for x in range(W):
         nz = np.nonzero(g[:, y, x])[0]
-        if len(nz): front[y, x] = nz.max()
+        if len(nz): front[y, x] = nz.max(); back[y, x] = nz.min()
 def region(x, y, z):
+    xb = W - 1 - x                     # coordenada x vista desde la espalda (donde se midieron cuernos, hacha y patas)
     zf = front[y, x]
-    if y <= 9 and (x < 14 or x > 38): return None                   # restos de la peana: fuera
-    if y >= 45 and (x <= 19 or x >= 31): return 'cuerno'
-    if 20 <= x <= 30 and 34 <= y <= 49:
-        if z >= zf - 1 and y in (41, 42) and x in (21, 22, 28, 29): return 'ojo'
-        if z >= zf - 3 and y <= 40: return 'hocico'
+    if y <= 9 and (xb < 14 or xb > 38): return None                 # restos de la peana: fuera
+    if y >= 45 and (xb <= 19 or xb >= 31): return 'cuerno'
+    if 20 <= xb <= 30 and 34 <= y <= 49:                            # cabeza
+        if z >= zf - 1 and y in (40, 41) and x in (29, 30, 35, 36): return 'ojo'
+        if z >= zf - 3 and y <= 39: return 'hocico'
         return 'pelo'
-    if x >= 39 and 10 <= y <= 27:                                   # hoja del hacha
-        return 'metal' if x >= 44 else 'madera'
-    # mango cruzado: cerca de la recta (4,16)-(28,26)
-    t = np.clip(((x - 4) * 24 + (y - 16) * 10) / (24 * 24 + 10 * 10), 0, 1)
-    if np.hypot(x - (4 + 24 * t), y - (16 + 10 * t)) < 1.6 and z >= zf - 2: return 'madera'
-    if 16 <= x <= 36 and 11 <= y <= 24 and z >= zf - 4: return 'tela'
-    if y <= 4 and 14 <= x <= 38: return 'pezuna'
-    if y <= 15: return 'pelo'                                        # patas peludas
-    if y >= 37: return 'pelo'                                        # melena de los hombros
+    if xb >= 39 and 10 <= y <= 27:                                  # hacha
+        return 'metal' if xb >= 44 else 'madera'
+    t = np.clip(((xb - 4) * 24 + (y - 16) * 10) / (24 * 24 + 10 * 10), 0, 1)
+    if np.hypot(xb - (4 + 24 * t), y - (16 + 10 * t)) < 1.6 and z <= back[y, x] + 2: return 'madera'   # correa de la espalda
+    if 22 <= x <= 42 and 11 <= y <= 24 and z >= zf - 4: return 'tela'   # taparrabos (delante)
+    if y <= 4 and 14 <= xb <= 38: return 'pezuna'
+    if y <= 15: return 'pelo'
+    if y >= 37: return 'pelo'
     return 'piel'
 names = list(R); newpal = []; idx = {}
 for n in names:
-    for c in R[n]: idx[(n, len([k for k in idx if k[0] == n]))] = len(newpal) + 1; newpal.append(c)
+    for k, c in enumerate(R[n]): idx[(n, k)] = len(newpal) + 1; newpal.append(c)
 out = np.zeros_like(g); cnt = {}
 for z, y, x in zip(*np.nonzero(g)):
-    r = region(x, y, z); l = lum[g[z, y, x] - 1]
+    r = region(x, y, z)
     if r is None: continue
-    k = min(3, int(l * 4)); out[z, y, x] = idx[(r, k)]; cnt[r] = cnt.get(r, 0) + 1
+    k = min(3, int(lum[g[z, y, x] - 1] * 4)); out[z, y, x] = idx[(r, k)]; cnt[r] = cnt.get(r, 0) + 1
 flat = out.reshape(-1).tolist(); rle = []; prev = flat[0]; c = 0
 for v in flat:
     if v == prev and c < 65535: c += 1
