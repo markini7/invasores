@@ -379,7 +379,7 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 const clone = o => JSON.parse(JSON.stringify(o));
 const $ = s => document.querySelector(s);
 const SK = 'mazmorra_run', BK = 'mazmorra_best';
-const VERSION = 'v0.66'; // la pone scripts/sync-game.js al publicar
+const VERSION = 'v0.67'; // la pone scripts/sync-game.js al publicar
 
 // ---------------------------------------------------------- pixel art
 const PAL = { k: '#1a1020', w: '#f4f0e8', g: '#9a9aac', G: '#55556a', r: '#e04848', R: '#8a2030', o: '#f08a2a', y: '#f8d84a', Y: '#b8882a', b: '#4a8ae8', B: '#24407a', c: '#7ae0f4', e: '#5ad05a', E: '#24742e', p: '#b070e0', P: '#5e3090', s: '#f2b890', S: '#b87050', n: '#9a6430', N: '#4e2c18', m: '#ee90cc' };
@@ -651,6 +651,7 @@ const ICO = {
   juicio: ['...y...', '.yyyyy.', 'y..y..y', 'y..y..y', '...y...', '..yyy..', '.yyyyy.'],
   bendicion: ['...c...', '..cwc..', '.c.c.c.', 'bbbbbbb', 'bcbbbbb', '.bbbbb.', '..bbb..'],
   penitencia: ['..r.r..', '.r.r.r.', '...r...', 'rrrrrrr', '...r...', '...r...', '...r...'],
+  emboscada: ['......w', '.....wg', '....wg.', 'e..wg..', '.ekg...', '.eek...', 'e..e...'],
   humo: ['.......', '..ggg..', '.ggggg.', 'ggwgggg', 'gGgGgGg', '.g.g.g.', '.......'],
   castigo: ['...w...', '..wyw..', '.wyyyw.', 'wyyyyyw', '.wyyyw.', '..wyw..', '...w...'],
   aturdir: ['.yyy...', 'y...y..', 'y.y.y..', 'y..y...', '.y....y', '..y..yy', '...yyy.'],
@@ -1272,7 +1273,7 @@ function mCleric(M, o = {}) {
   M.px(13, 14, 7, inq ? 'y' : 'G'); M.px(10, 14, 8, inq ? 'y' : 'G'); M.px(11, 16, 7, inq ? 'y' : 'G'); M.px(12, 14, 9, inq ? 'y' : 'G');
 }
 function mRogue(M, o = {}) {
-  const ase = o.t1 === 'asesina', alq = o.t1 === 'alquimista', cl = ase ? 'G' : alq ? 'E' : 'P';
+  const ase = o.t1 === 'asesina', alq = o.t1 === 'alquimista', cl = ase ? 'G' : alq ? 'E' : o.t1 === 'sombra' ? 'k' : 'P';
   M.box(6, 0, 5, 7, 3, 7, 'N'); M.box(8, 0, 5, 9, 3, 7, 'N'); M.box(6, 0, 7, 7, 0, 8, 'k'); M.box(8, 0, 7, 9, 0, 8, 'k');
   M.cone(8, 6, 2, 11, 3.7, 2.6, cl);                                 // capa
   M.box(7, 4, 8, 8, 10, 8, 'N'); M.box(5, 6, 4, 10, 6, 8, 'n'); M.px(6, 5, 8, 'e'); M.px(9, 5, 8, 'e');
@@ -1332,6 +1333,8 @@ const EVO_ACC = {
   santa: M => mirror(8, (s, X) => { M.ell(X(2.4), 13.2, 3.2, 2.4, 4.4, .6, 'y', (x, y) => y > 9.4); M.ell(X(2), 15, 3.2, 1.4, 2.4, .6, 'w', (x, y) => y > 13); }),
   martillosagrado: M => { M.box(10, 14, 6, 14, 17, 9, 'g'); M.box(10, 17, 6, 14, 17, 9, 'w'); M.px(12, 15, 10, 'y'); M.ell(4.8, 12.8, 6, 1.7, 1.2, 1.7, 'g'); M.ell(11.2, 12.8, 6, 1.7, 1.2, 1.7, 'g'); },
   sombra: M => { M.ell(8, 1.2, 6, 4.6, 1.8, 4.6, 'P'); M.ell(8, 3, 6, 3.6, 1, 3.6, 'P', (x, y, z) => (Math.floor(x) + Math.floor(z)) % 2 === 0); M.px(6, 14, 9, 'c'); M.px(9, 14, 9, 'c'); },
+  sicaria: M => { M.box(6, 12, 9, 9, 13, 9, 'R'); M.cap(2.4, 4, 10.8, 1.6, 1, 12, .4, 'w'); M.cap(13.6, 4, 10.8, 14.4, 1, 12, .4, 'w'); },
+  fantasma: M => { M.ell(8, 1.2, 6, 4.6, 1.8, 4.6, 'g'); M.ell(8, 3, 6, 3.6, 1, 3.6, 'g', (x, y, z) => (Math.floor(x) + Math.floor(z)) % 2 === 0); M.px(6, 14, 9, 'c'); M.px(9, 14, 9, 'c'); },
   maestradelengano: M => { M.ell(8, 1.2, 6, 4.6, 1.8, 4.6, 'k'); M.ell(8, 3, 6, 3.6, 1, 3.6, 'k', (x, y, z) => (Math.floor(x) + Math.floor(z)) % 2 === 0); M.px(6, 14, 9, 'p'); M.px(9, 14, 9, 'p'); },
   medicodeguerra: M => { M.box(3, 6, 4, 4, 9, 7, 'n'); M.box(4, 10, 8, 5, 11, 8, 'w'); M.px(4, 10, 9, 'r'); M.ring(8, 9.5, 6, 3, .4, 'R'); },
   plaga: M => { M.cap(8, 13.6, 9.4, 8, 12.4, 11.6, .75, 'w'); M.ell(8, 17.8, 6, 3.6, .5, 3.6, 'k'); M.cone(8, 6, 18, 20, 2, 1.4, 'k'); for (const [x, y, z] of [[3, 15, 8], [13, 13, 9], [2, 11, 6], [14, 16, 5]]) M.px(x, y, z, 'k'); },
@@ -2303,7 +2306,9 @@ const F = (k, v) => ({ k, v });
 const KW = {
   golpe:     { n: 'Golpe',     ico: 'golpe',     col: '#ff8a8a', dmg: 1,                 x: v => `${v} de daño` },
   barrido:   { n: 'Barrido',   ico: 'barrido',   col: '#ffb070', dmg: 1, all: 1,         x: v => `${v} de daño a todos` },
-  perforar:  { n: 'Perforar',  ico: 'perforar',  col: '#e0e0f0', dmg: 1, pierce: 1,      x: v => `${v} de daño que atraviesa protección` },
+  perforar:  { n: 'Golpe perforante', ico: 'perforar', col: '#e0e0f0', dmg: 1, pierce: 1, x: v => `${v} de daño que atraviesa protección` },
+  emboscada: { n: 'Emboscada', ico: 'emboscada', col: '#c0ff90', dmg: 1, ambush: 1,      x: v => `${v} de daño, el doble si ese enemigo no te va a atacar este turno` },
+  perfora:   { n: 'Perforar',  ico: 'perforar',  col: '#e0e0f0', nonum: 1,               x: () => 'este turno tu daño atraviesa la protección de los enemigos' },
   vampiro:   { n: 'Vampiro',   ico: 'vampiro',   col: '#ff6a8a', dmg: 1, vamp: 1,        x: v => `${v} de daño y te curas lo que hagas` },
   fuego:     { n: 'Fuego',     ico: 'fuego',     col: '#ffb040', dmg: 1, pierce: 1,      x: v => `${v} de fuego (atraviesa protección)` },
   explosion: { n: 'Explosión', ico: 'explosion', col: '#ffd040', dmg: 1, all: 1, pierce: 1, x: v => `${v} de fuego a todos` },
@@ -2374,13 +2379,17 @@ const HEROES = {
   },
   picaro: {
     n: 'Pícara', spr: 'picaro', hp: 13, dc: '#5ad05a', espK: 'marcar', espN: 'Trucos',
-    d: 'Marca a su víctima (la marca se acumula y cada golpe le hace más daño), se esconde en el humo y roba protección.',
-    esp: [F('marcar', 0), F('marcar', 1), F('marcar', 2), F('humo', 1), F('humo', 1), F('robar', 3)],
+    d: 'Marca a su víctima (cada golpe le hace más daño) y, con Perforar, ignora su protección. Al evolucionar desbloquea la Emboscada o el Humo.',
+    esp: [F('marcar', 0), F('marcar', 1), F('marcar', 1), F('marcar', 2), F('perfora', 1), F('perfora', 1)],
     evo: [
-      [{ n: 'Asesina', d: '2 caras de Perforar 3 en ataque', a: setLow('atk', 2, 'perforar', 3) },
-       { n: 'Ladrona', d: 'Trucos +1 y 1 cara de Robar 4', a: all(plusAll('esp'), setLow('esp', 1, 'robar', 4)) }],
-      [{ n: 'Sombra', d: 'Ataque +1 y Protección +1 en todas las caras', a: all(plusAll('atk'), plusAll('def')) },
-       { n: 'Maestra del engaño', d: 'Trucos +1 y 1 cara de Marcar 4', a: all(plusAll('esp'), setLow('esp', 1, 'marcar', 4)) }]],
+      [{ n: 'Asesina', d: 'Desbloquea la Emboscada: tus 2 peores caras de Ataque pasan a Emboscada 2 (el doble contra quien no te va a atacar)', a: setLow('atk', 2, 'emboscada', 2) },
+       { n: 'Sombra', d: 'Desbloquea el Humo: 2 caras vacías de Protección pasan a Humo (ese enemigo no te puede atacar)', a: setLow('def', 2, 'humo', 1) }],
+      { asesina: [
+          { n: 'Sicaria', d: 'Tus Emboscadas +1', a: r => r.dice.atk.forEach(f => { if (f.k === 'emboscada') f.v += 1; }) },
+          { n: 'Maestra del engaño', d: 'Desbloquea también el Humo: 2 caras vacías de Protección pasan a Humo', a: setLow('def', 2, 'humo', 1) }],
+        sombra: [
+          { n: 'Fantasma', d: 'Otra cara vacía de Protección pasa a Humo', a: setLow('def', 1, 'humo', 1) },
+          { n: 'Maestra del engaño', d: 'Desbloquea también la Emboscada: tus 2 peores caras de Ataque pasan a Emboscada 2', a: setLow('atk', 2, 'emboscada', 2) }] }],
   },
   piromante: {
     n: 'Piromante', spr: 'piromante', hp: 13, dc: '#ff6a3a', espK: 'fuego', espN: 'Fuego',
@@ -2684,7 +2693,7 @@ const Tuto = {
     const atk = run.dice.atk, hi = atk.reduce((b, f, i) => f.v > atk[b].v ? i : b, 0), blank = d => Math.max(0, run.dice[d].findIndex(f => blankF(f)));
     const defI = run.dice.def.findIndex(f => f.v === 1);
     // la cara especial preparada: la sexta, salvo que sea Robar (la rata no tiene escudo): entonces el Humo
-    const e5 = run.dice.esp[5].k === 'robar' ? Math.max(0, run.dice.esp.findIndex(f => f.k === 'humo')) : blankF(run.dice.esp[5]) ? Math.max(0, run.dice.esp.findIndex(f => f.k === 'penitencia')) : 5;
+    const e5 = run.dice.esp[5].k === 'robar' ? Math.max(0, run.dice.esp.findIndex(f => f.k === 'humo')) : run.dice.esp[5].k === 'perfora' ? Math.max(0, run.dice.esp.findIndex(f => f.k === 'marcar' && f.v === 2)) : blankF(run.dice.esp[5]) ? Math.max(0, run.dice.esp.findIndex(f => f.k === 'penitencia')) : 5;
     this.rig = { atk: [hi], def: [blank('def'), defI], esp: [blank('esp'), e5] };
     // colores preparados: ataque y protección del mismo color (pareja); el especial, de otro
     const swapSuit = (d, i, su) => { const a = run.dice[d]; if (a[i].s === su) return; const j = a.findIndex((f, k) => k !== i && f.s === su); if (j >= 0) { a[j].s = a[i].s; a[i].s = su; } };
@@ -2693,9 +2702,9 @@ const Tuto = {
   },
   steps: [],
   build() {
-    const esp = run.dice.esp[this.rig.esp[1]] || run.dice.esp[5], k = esp.k, buff = k === 'furia' || k === 'doble' || k === 'penitencia';
+    const esp = run.dice.esp[this.rig.esp[1]] || run.dice.esp[5], k = esp.k, buff = k === 'furia' || k === 'doble' || k === 'penitencia' || k === 'marcar';
     const espName = k === 'doble' ? 'el rayo' : k === 'furia' ? 'tu furia' : `tu dado de ${DN('esp')}`;
-    const espSel = { el: '#dz-esp', t: buff ? (k === 'doble' ? 'Primero el rayo: hará que tu ataque pegue 2 veces.' : k === 'penitencia' ? 'Primero la Penitencia: tu ataque hará el doble (el turno que viene no tendrás este dado).' : 'Primero tu furia: sumará a tu ataque.') : `Por último, ${espName}.`, on: 'sel:esp' };
+    const espSel = { el: '#dz-esp', t: buff ? (k === 'doble' ? 'Primero el rayo: hará que tu ataque pegue 2 veces.' : k === 'penitencia' ? 'Primero la Penitencia: tu ataque hará el doble (el turno que viene no tendrás este dado).' : k === 'marcar' ? 'Primero marca a la rata: tus golpes le harán más daño.' : 'Primero tu furia: sumará a tu ataque.') : `Por último, ${espName}.`, on: 'sel:esp' };
     const espUse = { el: () => targetType(effFaces().fs[2]) === 'self' ? '#btn-self' : '#ec-0', t: () => targetType(effFaces().fs[2]) === 'self' ? (buff ? 'Úsalo en ti.' : 'Este es para ti.') : 'Úsalo en la rata.', on: 'use:esp' };
     const atk = [{ el: '#dz-atk', t: buff ? (k === 'doble' ? 'Ahora sí: toca tu ataque. ¡Pegará 2 veces!' : k === 'penitencia' ? 'Ahora sí: toca tu ataque. ¡Hará el doble!' : 'Ahora sí: toca tu ataque, que vale más.') : 'Toca tu ataque.', on: 'sel:atk' },
       { el: '#ec-0', t: 'Y ahora toca a la rata.', on: 'use:atk' }];
@@ -2956,7 +2965,7 @@ function rest() {
 }
 function stickers() {
   const v = run.floor + 2, h = H();
-  return [F('barrido', v - 1), F('perforar', v), F('vampiro', v - 1), F('golpe', v + 1)].map(f => ({ d: 'atk', f }))
+  return [F('barrido', v - 1), F('emboscada', v), F('vampiro', v - 1), F('golpe', v + 1)].map(f => ({ d: 'atk', f }))
     .concat([F('espinas', v - 1), F('escudo', v + 1)].map(f => ({ d: 'def', f })), [{ d: 'esp', f: F(h.espK, v + 1) }]);
 }
 function stickerFlow(st, after, cancel) {
@@ -3288,7 +3297,7 @@ async function newTurn() {
   C.furia = (C.turn === 1 && has('brasa') ? 2 : 0) + (has('anillo') ? 1 : 0); C.hits = 1;
   C.rerolls = 2 + (has('trebol') ? 1 : 0) + (C.turn === 1 && has('reloj') ? 1 : 0);
   C.thorns = has('raiz') ? 1 : 0;
-  C.frozen = C.freezeNext || {}; C.freezeNext = {}; C.dodge = false; C.disc = {}; C.bless = 0; C.pen = false;
+  C.frozen = C.freezeNext || {}; C.freezeNext = {}; C.dodge = false; C.disc = {}; C.bless = 0; C.pen = false; C.pierceAll = false;
   C.noEsp = !!C.penNext; C.penNext = false;
   for (const e of C.en) { e.stun = false; e.weak = 0; e.smoke = false; e.mark = Math.max(0, (e.mark || 0) - 1); }
   for (const e of C.en) { e.acted = false; e.die = Tuto.on && C.turn === 1 ? Math.max(0, e.f.indexOf('a2')) : R(0, 5); e.intent = parseFace(e.f[e.die]); e.block = e.intent.b; }
@@ -3387,7 +3396,7 @@ function effFaces() {
 // a quién va un dado
 function targetType(f) {
   if (blankF(f)) return 'none';
-  if (['escudo', 'espinas', 'luz', 'furia', 'doble', 'esquivar', 'rapidez', 'antidoto', 'bendicion', 'penitencia'].includes(f.k)) return 'self';
+  if (['escudo', 'espinas', 'luz', 'furia', 'doble', 'esquivar', 'rapidez', 'antidoto', 'bendicion', 'penitencia', 'perfora'].includes(f.k)) return 'self';
   if (f.k === 'nube' || KW[f.k].all) return 'all';
   return 'enemy';
 }
@@ -3419,7 +3428,7 @@ async function useDie(d, t) {
       if (!alive().length) break;
       if (!FAST) Scene.lunge('hero', targets[0]);
       for (const e of targets) {
-        if (e.hp <= 0) continue; const dealt = hitEnemy(e, (f.v + C.furia + (e.mark || 0)) * (kw.judge && willAttack(e) ? 2 : 1) * (C.pen ? 2 : 1), kw.pierce, f.k === 'fuego' || f.k === 'explosion' ? '#ffb040' : null); if (kw.vamp && dealt) { const hh = heal(dealt); if (hh) fl('hero', '+' + hh, '#7aea7a'); }
+        if (e.hp <= 0) continue; const dealt = hitEnemy(e, (f.v + C.furia + (e.mark || 0)) * (kw.judge && willAttack(e) ? 2 : 1) * (kw.ambush && !willAttack(e) ? 2 : 1) * (C.pen ? 2 : 1), kw.pierce || C.pierceAll, f.k === 'fuego' || f.k === 'explosion' ? '#ffb040' : null); if (kw.vamp && dealt) { const hh = heal(dealt); if (hh) fl('hero', '+' + hh, '#7aea7a'); }
         if (e.spines) {
           let dmg = e.spines; const ab = Math.min(C.block, dmg); C.block -= ab; dmg -= ab;
           if (dmg > 0) { run.hp = Math.max(1, run.hp - dmg); fl('hero', '-' + dmg + ' pinchos', '#c0d0ff', true); }
@@ -3441,6 +3450,9 @@ async function useDie(d, t) {
     Tips.show('rayo', 'El Rayo hace que tus golpes de este turno peguen ' + C.hits + ' veces. Úsalo antes que el ataque.', null);
   } else if (f.k === 'furia') {
     C.furia += f.v; fl('hero', 'FURIA +' + f.v, '#ff7050');
+  } else if (f.k === 'perfora') {
+    C.pierceAll = true; fl('hero', '¡PERFORAR!', '#e0e0f0');
+    Tips.show('perfora', 'Perforar: este turno tus golpes atraviesan la protección. Úsalo antes del ataque.', null);
   } else if (f.k === 'bendicion') {
     C.bless += f.v; fl('hero', 'BENDICIÓN +' + f.v, '#a0e8ff');
     Tips.show('bendicion', 'La Bendición suma a tu dado de Protección de este turno. Úsala antes que la protección.', null);
@@ -3543,7 +3555,7 @@ async function deaths() {
 // después a todos y por último los ataques a un enemigo al azar) y termina el turno
 async function autoPlay() {
   if (!C || C.phase !== 'use' || C.busy) return;
-  const ord = f => ['furia', 'doble', 'bendicion', 'penitencia'].includes(f.k) ? 0 : ['aturdir', 'debilitar', 'humo', 'marcar', 'robar'].includes(f.k) ? 1 : targetType(f) === 'self' ? 2 : targetType(f) === 'all' ? 3 : f.k === 'contagio' ? 5 : 4;
+  const ord = f => ['furia', 'doble', 'bendicion', 'penitencia', 'perfora'].includes(f.k) ? 0 : ['aturdir', 'debilitar', 'humo', 'marcar', 'robar'].includes(f.k) ? 1 : targetType(f) === 'self' ? 2 : targetType(f) === 'all' ? 3 : f.k === 'contagio' ? 5 : 4;
   const threat = e => e.stun ? -1 : (e.intent ? (e.smoke ? 0 : Math.max(0, e.intent.a + e.rage - (e.weak || 0)) * (e.multi || 1) + e.intent.q) + e.intent.p : 0);
   for (let n = 0; n < 4 && C && C.phase === 'use' && !C.won; n++) {
     const ef0 = effFaces().fs, atkF = ef0[0], hasAtk = !C.used.atk && !blankF(atkF) && KW[atkF.k].dmg && atkF.v > 0;
@@ -3554,7 +3566,7 @@ async function autoPlay() {
     const f = left[0], tt = targetType(f), by = (fn) => al.slice().sort((a, b) => fn(b) - fn(a))[0];
     const tgt = tt === 'self' ? 'hero' : tt === 'all' ? al[0]
       : f.k === 'aturdir' || f.k === 'debilitar' || f.k === 'humo' ? by(threat) : f.k === 'marcar' ? by(e => (e.mark ? 100 : 0) - e.hp) : f.k === 'robar' ? by(e => e.block)
-      : f.k === 'contagio' ? by(e => e.poison) : f.k === 'juicio' && al.some(willAttack) ? by(e => willAttack(e) ? 100 - e.hp : -1) : (al.find(e => e.mark) || pick(al));
+      : f.k === 'contagio' ? by(e => e.poison) : f.k === 'juicio' && al.some(willAttack) ? by(e => willAttack(e) ? 100 - e.hp : -1) : f.k === 'emboscada' && al.some(e => !willAttack(e)) ? by(e => willAttack(e) ? -1 : 100 - e.hp) : (al.find(e => e.mark) || pick(al));
     await useDie(f.d, tgt);
     await sleep(160);
   }

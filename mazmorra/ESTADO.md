@@ -18,12 +18,12 @@ Documento para retomar el trabajo en una conversación nueva. Léelo entero ante
 - Tras cada cambio: comprobar con capturas (Playwright, 390×844) y con el bot de pruebas; después publicar en `main` y decir qué versión (`v0.N`) deben ver en el menú.
 - Nada de botones abajo para volver: **"← Volver" arriba** y **✕ arriba** en las ventanas.
 
-## El juego hoy (v0.58)
+## El juego hoy (v0.60)
 
 - **Héroes** (Ataque y Protección iguales para todos; cambia el especial, siempre con 2 o más tipos de cara):
   - Caballero · Furia: vacía, vacía, Furia 1, Furia 1, Furia 2, Rayo 2. **Árbol**: Bárbaro (2 peores caras de Ataque → Barrido 2) o Guardián (3 peores de Protección → Espinas 1); desde Bárbaro: Señor de la guerra (Barridos +1) o Campeón (desbloquea las Espinas); desde Guardián: Muro de hierro (Espinas +1) o Campeón (desbloquea el Barrido).
   - **Clériga**: Ataque normal (Golpe 1, 1, 1, 1, 2, 2); Protección Escudo 1 ×4 y 2 vacías; Fe: Bendición 1, 1, 2, Penitencia, Penitencia, vacía (Bendición). Bendición X: +X a tu dado de Protección este turno. Penitencia: tu ataque hace el doble y el turno siguiente no tiras el dado especial. **Árbol de evoluciones**: Inquisidora (3 peores caras de Ataque → Juicio 2) o Sacerdotisa (3 peores caras de Protección → Luz 2); después, desde Inquisidora: Gran Inquisidora (Juicios +2) o Paladina (desbloquea la Luz); desde Sacerdotisa: Santa (Luces +2, Escudos +1) o Paladina (desbloquea el Juicio). La segunda evolución puede depender de la primera: `evo[1]` es un objeto con una lista de opciones por cada primera evolución.
-  - Pícara · Trucos: vacía, Marcar 1, Marcar 2, Humo, Humo, Robar 3.
+  - Pícara · Trucos: vacía, Marcar 1, Marcar 1, Marcar 2, Perforar, Perforar. **Perforar** (sin número): este turno tu daño atraviesa la protección. **Árbol**: Asesina (2 peores caras de Ataque → Emboscada 2: el doble contra quien no te va a atacar) o Sombra (2 vacías de Protección → Humo); desde Asesina: Sicaria (Emboscadas +1) o Maestra del engaño (desbloquea el Humo); desde Sombra: Fantasma (otra cara de Humo) o Maestra del engaño (desbloquea la Emboscada). Robar ya no lo lleva nadie. La cara de ataque «Golpe perforante» ya no sale en forja ni tienda (la sustituye la Emboscada).
   - Piromante · Fuego: vacía, Fuego 1, Fuego 2, Fuego 3, Explosión 1, Debilitar 2.
   - Doctor de la Plaga · Peste (desde el principio): vacía, Veneno 1, Veneno 2, Nube tóxica 1, Contagio, Antídoto 2.
 - **Vida (v0.40, combates más cortos)**: en partidas nuevas (`run.hpv`) los enemigos tienen un 30% menos de vida (mínimo 3, en `makeEnemy`). Héroes: Caballero 17, Clériga 15, Pícara 13, Piromante 13, Doctor 12. Curaciones fijas y vida de evoluciones, un 25% menos. La hoguera cura toda la vida (en dificultad 2, el 60%); la Manzana dorada da +2 de vida máxima al dormir. Con el bot: unos 4 turnos por combate (antes 5,6) y dificultad parecida.
