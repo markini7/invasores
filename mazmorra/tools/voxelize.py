@@ -34,6 +34,19 @@ cols = np.asarray(cols)[:, :3].astype(float)
 order = np.argsort(key); key = key[order]; cols = cols[order]
 uk, start = np.unique(key, return_index=True)
 mean = np.add.reduceat(cols, start) / np.diff(np.append(start, len(key)))[:, None]
+# suavizado: cada cubito se mezcla con sus vecinos (quita el ruido de texturas de pelo)
+if 'smooth' in opt:
+    cg = np.zeros((int(dims.prod()), 3)); filled = np.zeros(int(dims.prod()), bool)
+    cg[uk] = mean; filled[uk] = True
+    cg = cg.reshape(dims[2], dims[1], dims[0], 3); fl = filled.reshape(dims[2], dims[1], dims[0])
+    acc = np.zeros_like(cg); nn = np.zeros(fl.shape)
+    for dz in (-1, 0, 1):
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                w = 1 if (dx or dy or dz) else float(opt['smooth'])
+                acc += np.roll(cg * fl[..., None], (dz, dy, dx), (0, 1, 2)) * w; nn += np.roll(fl, (dz, dy, dx), (0, 1, 2)) * w
+    mean = (acc / np.maximum(nn, 1)[..., None]).reshape(-1, 3)[uk]
+if 'bright' in opt: mean = np.clip(mean * float(opt['bright']), 0, 255)
 # paleta corta para que parezca pixel art
 img = Image.fromarray(mean.astype(np.uint8).reshape(1, -1, 3), 'RGB').quantize(colors=NC, method=Image.Quantize.MEDIANCUT)
 pal = np.array(img.getpalette()[:NC * 3]).reshape(-1, 3)
