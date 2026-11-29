@@ -94,7 +94,9 @@ button.fc:active{transform:scale(.9)}
 @keyframes up{to{transform:translate(-50%,-220%);opacity:0}}
 .shake{animation:sh .3s steps(3)}
 @keyframes sh{33%{transform:translateX(-5px)}66%{transform:translateX(5px)}}
-.toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);font-size:16px;color:var(--gold);text-shadow:3px 3px 0 #7a2030;z-index:60;animation:pop 1s steps(5) forwards;pointer-events:none;white-space:nowrap}
+.toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);font-size:16px;color:var(--gold);text-shadow:3px 3px 0 #7a2030;z-index:60;animation:pop 1s steps(5) forwards;pointer-events:none;white-space:nowrap;max-width:88vw}
+.toast.long{white-space:normal;font-size:10px;line-height:1.6;text-align:center;width:84vw;text-shadow:2px 2px 0 #7a2030;background:#000c;padding:10px 12px;box-shadow:0 0 0 2px #000;animation-duration:2.2s}
+.fc{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 @keyframes pop{0%{transform:translate(-50%,-50%) scale(.6)}20%{transform:translate(-50%,-50%) scale(1.15)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-90%)}}
 .modal{position:fixed;inset:0;background:#000c;z-index:70;display:flex;align-items:center;justify-content:center;padding:20px}
 .modal .panel{max-width:420px;width:100%;display:flex;flex-direction:column;gap:12px}
@@ -377,7 +379,7 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 const clone = o => JSON.parse(JSON.stringify(o));
 const $ = s => document.querySelector(s);
 const SK = 'mazmorra_run', BK = 'mazmorra_best';
-const VERSION = 'v0.54'; // la pone scripts/sync-game.js al publicar
+const VERSION = 'v0.55'; // la pone scripts/sync-game.js al publicar
 
 // ---------------------------------------------------------- pixel art
 const PAL = { k: '#1a1020', w: '#f4f0e8', g: '#9a9aac', G: '#55556a', r: '#e04848', R: '#8a2030', o: '#f08a2a', y: '#f8d84a', Y: '#b8882a', b: '#4a8ae8', B: '#24407a', c: '#7ae0f4', e: '#5ad05a', E: '#24742e', p: '#b070e0', P: '#5e3090', s: '#f2b890', S: '#b87050', n: '#9a6430', N: '#4e2c18', m: '#ee90cc' };
@@ -2757,21 +2759,31 @@ const topbar = (label, fn) => `<div class="topbar"><button class="back" onclick=
 // bocadillo pequeño junto a lo que has tocado (se va solo)
 function hideTips() { document.querySelectorAll('.ftip').forEach(x => x.parentNode && x.parentNode.removeChild(x)); }
 function showTip(el, html) {
-  hideTips();
+  if (showTip.el === el && document.querySelector('.ftip') && !showTip.hold) { hideTips(); showTip.el = null; return; }   // tocar la misma cara la cierra
+  hideTips(); showTip.el = el;
   const r = el.getBoundingClientRect(), t = document.createElement('div');
   t.className = 'ftip'; t.innerHTML = html; document.body.appendChild(t);
   const vw = window.innerWidth, w = Math.min(230, vw - 24); t.style.width = w + 'px';
   t.style.left = Math.max(12, Math.min(vw - w - 12, r.left + r.width / 2 - w / 2)) + 'px';
   const top = r.top - t.offsetHeight - 8; t.style.top = (top > 8 ? top : r.bottom + 8) + 'px';
-  clearTimeout(showTip.tm); showTip.tm = setTimeout(hideTips, 2800);
 }
-document.addEventListener('pointerdown', e => { if (!e.target.closest('.fc')) hideTips(); });
+// tocar fuera la cierra; mantener pulsada una cara la enseña mientras no sueltes
+document.addEventListener('pointerdown', e => {
+  const fc = e.target.closest('.fc[onclick]');
+  if (!fc) { hideTips(); showTip.el = null; return; }
+  clearTimeout(showTip.ht); showTip.hold = false;
+  showTip.ht = setTimeout(() => { showTip.hold = true; showTip.el = null; fc.click(); showTip.suppress = true; }, 320);
+});
+const endHold = () => { clearTimeout(showTip.ht); if (showTip.hold) { showTip.hold = false; hideTips(); showTip.el = null; } };
+document.addEventListener('pointerup', endHold); document.addEventListener('pointercancel', endHold);
+document.addEventListener('click', e => { if (showTip.suppress) { showTip.suppress = false; if (e.target.closest('.fc')) { e.stopPropagation(); e.preventDefault(); } } }, true);
+document.addEventListener('contextmenu', e => { if (e.target.closest('.fc')) e.preventDefault(); });
 function faceInfo(d, f) {
   if (blankF(f)) return `<b>${DN(d)}</b> · Cara vacía<br>No hace nada.${KW[f.k] && !KW[f.k].nonum ? ` Si la mejoras, pasa a ser ${KW[f.k].n} 1.` : ''}`;
   const kw = KW[f.k];
   return `<b>${DN(d)}</b> · ${kw.n}${kw.nonum ? '' : ' ' + f.v}<br>${kw.x(f.v).replace(/^./, c => c.toUpperCase())}.`;
 }
-function toast(t) { if (FAST) return; const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1000); }
+function toast(t) { if (FAST) return; const long = t.length > 18, d = document.createElement('div'); d.className = 'toast' + (long ? ' long' : ''); d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), long ? 2200 : 1000); }
 function modal(html) {
   const m = document.createElement('div'); m.className = 'modal';
   m.innerHTML = `<div class="panel"><button class="mclose" onclick="this.closest('.modal').remove()" aria-label="Cerrar">✕</button>${html}</div>`;
@@ -3524,7 +3536,9 @@ async function autoPlay() {
   const ord = f => ['furia', 'doble', 'bendicion', 'penitencia'].includes(f.k) ? 0 : ['aturdir', 'debilitar', 'humo', 'marcar', 'robar'].includes(f.k) ? 1 : targetType(f) === 'self' ? 2 : targetType(f) === 'all' ? 3 : f.k === 'contagio' ? 5 : 4;
   const threat = e => e.stun ? -1 : (e.intent ? (e.smoke ? 0 : Math.max(0, e.intent.a + e.rage - (e.weak || 0)) * (e.multi || 1) + e.intent.q) + e.intent.p : 0);
   for (let n = 0; n < 4 && C && C.phase === 'use' && !C.won; n++) {
-    const left = effFaces().fs.filter(f => !C.used[f.d] && !blankF(f) && f.k !== 'rapidez').sort((a, b) => ord(a) - ord(b));
+    const ef0 = effFaces().fs, atkF = ef0[0], hasAtk = !C.used.atk && !blankF(atkF) && KW[atkF.k].dmg && atkF.v > 0;
+    // la Penitencia sin un ataque que doblar no sirve de nada: Auto no la usa
+    const left = ef0.filter(f => !C.used[f.d] && !blankF(f) && f.k !== 'rapidez' && (f.k !== 'penitencia' || hasAtk)).sort((a, b) => ord(a) - ord(b));
     const al = alive();
     if (!left.length || !al.length) break;
     const f = left[0], tt = targetType(f), by = (fn) => al.slice().sort((a, b) => fn(b) - fn(a))[0];
