@@ -56,6 +56,11 @@ Documento para retomar el trabajo en una conversación nueva. Léelo entero ante
 - **"Tu build"**: debajo de premios, reliquias, evolución, tienda, hoguera y eventos se ven tus dados y reliquias.
 - **Tutorial**: primer combate preparado (una rata), bocadillo con flecha que señala una cosa cada vez, con una pareja de color preparada; se puede saltar. Se guarda que ya se vio en `localStorage` (`mazmorra_tuto3`).
 
+## Modelos en alta resolución (prueba)
+
+- `mazmorra/tools/voxelize.py`: convierte un modelo 3D (.glb) en vóxeles de colores: `python3 -I voxelize.py modelo.glb salida.json ALTO COLORES rot=90 cut=0.1 tint=#hex,#hex,...` (giro en Y, quitar la peana, teñir los grises). Necesita trimesh, numpy y pillow.
+- En el laboratorio (`lab.js`) hay un minotauro convertido de una figura gris, al lado del minotauro normal. Una criatura puede llevar `vs` en `EN` (tamaño del cubito en la escena) para modelos con más detalle.
+
 ## Pruebas
 
 - **Bot "jugador normal"** (`botS.js`, en el scratchpad de la sesión): pelea cuando tiene vida, vuelve a tirar caras bajas y busca parejas, usa «Auto», elige premios, reliquias y tienda con criterio. Informa de victorias, dónde muere y contra quién, con cuánta vida, oro y reliquias llega a cada jefe y qué caras usa.

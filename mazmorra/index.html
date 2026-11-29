@@ -2066,7 +2066,7 @@ const ZONE_E = [[0, 1, 0, 0, .3], [1, 0, 0, 3.2, .45], [-1, 0, 0, 3.2, .45], [0,
 const ZONE_P = [[0, 1, 0, 0, .3], [1, 0, 0, 1.2, .45], [-1, 0, 0, 3.2, .45], [0, 0, 1, .05, .45], [0, 0, -1, 2.85, .45]];
 const HERO_POS = [-2.3, 0, 2.15], EN_Z = -2.6, DKEYS = ['atk', 'def', 'esp'];
 const slotX = (i, n) => n === 1 ? 0 : n === 2 ? [-1.35, 1.35][i] : [-2.15, 0, 2.15][i] ?? 0;
-const voxSize = e => e.px >= 8 ? .118 : e.px >= 7 ? .1 : .088;
+const voxSize = e => e.vs || (e.px >= 8 ? .118 : e.px >= 7 ? .1 : .088);   // vs: tamaño propio del cubito (modelos con más detalle)
 // proyección "afín": el dado se coloca con perspectiva, pero su forma no se deforma
 // (así las líneas rectas de los números no se tuercen en los lados de la pantalla)
 function projAff(cam, c0, p) {
@@ -3233,7 +3233,7 @@ function makeEnemy(key) {
     f = f.slice(); const sb = DIFF2_SUB[key]; if (sb) f[sb[0]] = sb[1];
     f = f.map(bumpF); hp = Math.ceil(hp * 1.25); boom = boom || DIFF2_BOOM[key] || 0;
   }
-  return { key, n: d.n, spr: d.spr || key, swap: d.swap, px: d.px || 5, hp, max: hp, block: 0, guard: 0, thorn: 0, poison: 0, rage: 0, intent: null, die: -1, f, boom, stolen: 0, spines: d.spines || 0, grow: d.grow || 0, regrow: d.regrow || 0, fig: d.fig, multi: d.multi || 1, phase: d.phase };
+  return { key, n: d.n, spr: d.spr || key, swap: d.swap, px: d.px || 5, hp, max: hp, block: 0, guard: 0, thorn: 0, poison: 0, rage: 0, intent: null, die: -1, f, boom, stolen: 0, spines: d.spines || 0, grow: d.grow || 0, regrow: d.regrow || 0, fig: d.fig, multi: d.multi || 1, phase: d.phase, vs: d.vs };
 }
 // maldición: una cara de tus dados queda vacía hasta el final del combate
 function curseFace() {
