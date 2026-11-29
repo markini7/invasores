@@ -1922,7 +1922,7 @@ function rollCard(chance) {
   return card;
 }
 function cardHTML(c, big, owned = true) {
-  const px = big ? 7 : 4.2;
+  const px = (big ? 7 : 4.2) * (c.k || 1);   // k: escala para modelos con más detalle
   return `<div class="card r${c.r} ${big ? 'big' : ''} ${owned ? '' : 'missing'}" style="--rc:${RAREZA[c.r].c}">
     <div class="cnum">#${String(c.num).padStart(2, '0')}</div>
     <div class="cart">${sp3(c.m, px, '', -.35, { sil: !owned, still: !big })}</div>

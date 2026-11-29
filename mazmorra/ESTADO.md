@@ -59,7 +59,7 @@ Documento para retomar el trabajo en una conversación nueva. Léelo entero ante
 ## Modelos en alta resolución (prueba)
 
 - `mazmorra/tools/voxelize.py`: convierte un modelo 3D (.glb) en vóxeles de colores: `python3 -I voxelize.py modelo.glb salida.json ALTO COLORES rot=90 cut=0.1 tint=#hex,#hex,...` (giro en Y, quitar la peana, teñir los grises). Necesita trimesh, numpy y pillow.
-- En el laboratorio (`lab.js`) hay un minotauro convertido de una figura gris, al lado del minotauro normal. Una criatura puede llevar `vs` en `EN` (tamaño del cubito en la escena) para modelos con más detalle.
+- En el laboratorio (`lab.js`) hay un minotauro convertido de una figura gris y coloreado por partes con `tools/colorize_mino.py` (cuernos, cara, ojos, pelo, piel, taparrabos, hacha, pezuñas, según su posición), al lado del minotauro normal, con botones para ver su carta grande. Una carta puede llevar `k` (escala del modelo). Una criatura puede llevar `vs` en `EN` (tamaño del cubito en la escena) para modelos con más detalle.
 
 ## Pruebas
 
