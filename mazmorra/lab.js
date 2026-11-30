@@ -24,7 +24,53 @@
   // [clave, datos, nombre, tamaño del cubito en combate, escala de la carta]
   const VERS = [['basi', B24, 'Basilisco', .037 * 45 / B24.H, 1.9], ['mino', M25, 'Minotauro', .088 * 23 / M25.H, 1.1], ['lobo', L25, 'Lobo antes', .088 * 21 / L25.H, 1.1], ['lobop', LP25, 'Lobo por textura', .088 * 21 / LP25.H, 1.1]];
   VERS.forEach(([k, d, n, vs]) => { hdModel('hd_' + k, d); EN['lab_' + k] = { n, spr: 'hd_' + k, vs, hp: 99, f: ['a3', 'a4', 'b3', 'a2b2', 'a3', 'a5'] }; });
-  window.LAB_EN = ['lab_mino', 'lab_lobo', 'lab_lobop'];
+
+  // --- hombre lobo modelado a mano (27 de alto), siguiendo las reglas de ARTE.md
+  Object.assign(PAL, { 'Ꭰ': '#3a2420', 'Ꭱ': '#5e3c2c', 'Ꭲ': '#7e5640', 'Ꭳ': '#8e8a9a', 'Ꭴ': '#b4b0be', 'Ꭵ': '#f0e6d0', 'Ꭶ': '#ffd23a', 'Ꭷ': '#e8742a' });
+  function mLoboMano(M) {
+    const D = 'Ꭰ', F = 'Ꭱ', L = 'Ꭲ', K = 'Ꭳ', K2 = 'Ꭴ', T = 'Ꭵ', Y = 'Ꭶ', O = 'Ꭷ', C = 13;
+    mirror(C, (sg, X) => {
+      // patas de lobo: muslo, espinilla hacia atrás, pie largo con garras
+      M.cap(X(9.5), 10, 10, X(9), 5, 12.5, 2, F); M.cap(X(9), 5, 12.5, X(9), 1.6, 9.5, 1.4, D);
+      M.box(X(9) - 1, 0, 9, X(9) + 1, 1, 13, D); M.px(X(8), 0, 14, T); M.px(X(10), 0, 14, T); M.px(X(9), 0, 14, T);
+      // brazos largos: hombro, brazo, antebrazo con piel gris, mano grande y garras
+      M.cap(X(6.5), 18.5, 11, X(4.2), 13.5, 11.5, 2.1, F); M.cap(X(4.2), 13.5, 11.5, X(3.6), 7.5, 13, 1.9, L);
+      M.cap(X(3.6), 11, 12.8, X(3.4), 8, 13.8, 1.2, K);
+      M.ell(X(3.5), 6.2, 13.8, 1.9, 1.6, 2, K);
+      for (const dx of [-1.2, 0, 1.2]) M.cap(X(3.5) + dx, 5, 15, X(3.5) + dx * 1.2, 2.6, 16.4, .45, T);
+      // orejas puntiagudas y oscuras
+      M.cap(X(10.8), 25.5, 16, X(9.6), 29, 14.6, 1.3, D); M.cap(X(10.8), 26, 17, X(10), 28, 16, .5, 'm');   // orejas con el interior rosado
+      // ojos amarillos de dos cubitos (puntos de atención)
+      M.box(X(11), 24, 19, X(11), 24, 20, Y); M.px(X(10), 24, 19, Y);
+    });
+    // cadera y tronco encorvado
+    M.ell(C, 10.5, 10, 5, 2.6, 3.6, F);
+    M.ell(C, 15, 11, 6.4, 5.2, 4.6, F);
+    M.ell(C, 15.2, 13.6, 4.6, 4, 2, K, (x, y, z) => z > 13);            // pecho gris
+    M.ell(C, 11.6, 12.8, 3.2, 2.4, 1.6, K, (x, y, z) => z > 12.4);      // abdominales
+    M.px(C, 12, 14, 'Ꭳ'); M.px(C - 1, 13, 14, K2); M.px(C + 1, 13, 14, K2); M.px(C - 1, 11, 14, K2); M.px(C + 1, 11, 14, K2);
+    // hombros enormes con melena
+    M.ell(C, 19.5, 10.5, 8.6, 3.6, 5, F);
+    M.ell(C, 21, 8.5, 6, 2.6, 3.6, D);
+    for (const [x, z] of [[6, 9], [8, 7.5], [18, 7.5], [20, 9], [10, 6.5], [16, 6.5], [13, 5.5]]) M.cap(x, 21.5, z, x + (x - C) * .1, 24, z - 1.6, .9, D);
+    // cabeza grande (exagerada para que se lea), adelantada y por encima de los hombros
+    M.ell(C, 23, 16.8, 4.2, 3.6, 3.7, F);
+    M.ell(C, 25, 16, 3.4, 1.6, 2.8, D);
+    M.ell(C, 21.6, 18.6, 3, 1.8, 2.4, K);                            // mejillas y barbilla grises
+    M.cap(C, 22.2, 19.5, C, 21.6, 23.6, 2, K);                       // hocico largo
+    M.cap(C, 23, 20, C, 22.6, 23.2, 1.1, K2);                        // lomo del hocico, más claro
+    M.box(C - 1, 20, 20, C + 1, 20, 23, 'R');                        // boca abierta
+    M.box(C - 1, 19, 19, C + 1, 19, 22, K);                          // mandíbula
+    for (const z of [20, 22]) { M.px(C - 1, 20, z, T); M.px(C + 1, 20, z, T); M.px(C - 1, 21, z + 1, T); M.px(C + 1, 21, z + 1, T); }
+    M.box(C - 1, 22, 24, C + 1, 23, 25, 'k');                        // nariz
+    // cola
+    M.cap(C, 10, 6.5, C, 8, 2.5, 1.7, F); M.cap(C, 8, 2.5, C, 9.5, 0, 1.3, L);
+    // vetas brillantes como brasas (como en el modelo original)
+    for (const [x, y, z] of [[6, 19, 13], [20, 19, 13], [5, 12, 13], [21, 12, 13], [8, 21, 12], [18, 21, 12]]) M.px(x, y, z, O);
+  }
+  MODEL_DEFS.lobo_mano = [27, 30, 26, mLoboMano];
+  EN.lab_lobom = { n: 'Lobo a mano', spr: 'lobo_mano', vs: .068, hp: 99, f: ['a3', 'a4', 'b3', 'a2b2', 'a3', 'a5'] };
+  window.LAB_EN = ['lab_mino', 'lab_lobop', 'lab_lobom'];
   const css = document.createElement('style');
   css.textContent = `#labp{position:fixed;left:0;right:0;top:0;z-index:90;background:#2a1f10;box-shadow:0 3px 0 #000;padding:calc(env(safe-area-inset-top) + 6px) 10px 8px;font-size:7px;line-height:1.6;color:#f8d84a;display:flex;flex-direction:column;gap:5px}
   #labp .r{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:#e8e0f0}
@@ -35,8 +81,8 @@
   const panel = document.createElement('div'); panel.id = 'labp'; document.body.appendChild(panel);
   const b = (txt, on, fn) => `<button class="${on ? 'on' : ''}" onclick="${fn}">${txt}</button>`;
   function draw() {
-    panel.innerHTML = `<div>LABORATORIO · lobo con los colores de su textura</div>
-      <div class="r">${b('Otra vez', false, 'LAB.again()')}${b('Basilisco', false, 'LAB.card(0)')}${b('Minotauro', false, 'LAB.card(1)')}${b('Lobo', false, 'LAB.card(2)')}${b('Lobo textura', false, 'LAB.card(3)')}</div>`;
+    panel.innerHTML = `<div>LABORATORIO · hombre lobo modelado a mano</div>
+      <div class="r">${b('Otra vez', false, 'LAB.again()')}${b('Basilisco', false, 'LAB.card(0)')}${b('Minotauro', false, 'LAB.card(1)')}${b('Lobo', false, 'LAB.card(2)')}${b('Lobo textura', false, 'LAB.card(3)')}${b('Lobo a mano', false, 'LAB.card(4)')}</div>`;
   }
   function refresh() { for (const k in texCache) delete texCache[k]; draw(); if (C) cRender(); }
   function start() {
@@ -45,6 +91,7 @@
     startCombat('combate');
   }
   const CARD = VERS.map(([k, d, n, vs, sc]) => ({ id: 'lab' + k, num: 97, m: 'hd_' + k, k: (k === 'basi' ? Math.hypot(18, 12) / Math.hypot(d.W, d.D) : 23 / d.H) * sc, n, r: 2, d: '' }));
+  CARD.push({ id: 'lablm', num: 96, m: 'lobo_mano', k: 23 / 30 * 1.2, n: 'Hombre lobo', r: 2, d: '' });
   window.LAB = { again: () => start(), card: i => { modal(`<div class="c" style="display:flex;flex-direction:column;align-items:center;gap:10px">${cardHTML(CARD[i], true)}<p class="t">Desliza el dedo sobre la carta para girarla.</p></div>`); cardDrag(document.querySelector('.modal')); } };
   draw(); start();
 })();
