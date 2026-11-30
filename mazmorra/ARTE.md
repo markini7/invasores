@@ -347,3 +347,19 @@ Usa como referencia la imagen del héroe original (*"same character as this refe
 | B | Eventos | 8 |
 | B | Evoluciones | 16 |
 | **B** | **Total** | **47** |
+
+## Cómo colorear criaturas en vóxeles para que se lean bien
+
+Reglas de pixel art aplicadas a nuestros modelos (unos 25 cubitos de alto en combate):
+
+1. **La silueta manda.** Las partes clave (cuernos, hocico, orejas, cola, armas) tienen que sobresalir y estar algo exageradas. A 25 cubitos, algo de 1 cubito no se ve: necesita 2 o 3.
+2. **Contraste de claridad entre partes.** El ojo separa las partes por lo claras u oscuras que son, no por el color. Pelo oscuro junto a pecho claro, hocico claro sobre cara oscura. Prueba: en blanco y negro se tiene que seguir entendiendo.
+3. **Pocos colores por material.** Cada material (pelo, piel, metal, tela, hueso) con un color base. El motor del juego ya pone la luz y la sombra, así que no hace falta pintar sombras.
+4. **Zonas planas, sin ruido.** Nada de puntitos sueltos. Las texturas realistas de los modelos 3D hay que sustituirlas por colores por partes.
+5. **Puntos de atención.** Pocos cubitos muy llamativos donde queremos que se mire: ojos brillantes, dientes y garras blancos, metal del arma.
+6. **Sombras algo frías y luces algo cálidas.** El color base de las partes oscuras tira un poco a morado.
+7. **Que destaque sobre el fondo.** Las mazmorras son oscuras y moradas: las criaturas, algo más claras o saturadas.
+8. **Probar a tamaño de combate**, no solo en la carta grande.
+9. **Al reducir de resolución, los puntos de atención tienen prioridad** (ojos, nariz): si no, pierden contra el color de alrededor.
+
+Herramientas (en `mazmorra/tools/`): `voxelize.py` (modelo .glb → vóxeles), `colorize_mino.py` y `colorize_lobo.py` (pintar por partes según la posición; cada criatura necesita su reparto), `downsample.py` (reducir a 25 de alto con colores prioritarios: `downsample.py entrada.json salida.json 25 0.25 7,5`).
