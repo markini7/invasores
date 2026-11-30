@@ -362,4 +362,6 @@ Reglas de pixel art aplicadas a nuestros modelos (unos 25 cubitos de alto en com
 8. **Probar a tamaño de combate**, no solo en la carta grande.
 9. **Al reducir de resolución, los puntos de atención tienen prioridad** (ojos, nariz): si no, pierden contra el color de alrededor.
 
+**Método 2 (colores de la textura):** `voxelize.py modelo.glb salida.json 52 0 clusters=6 dark=0.1 dw=0.05 roles=1` agrupa los colores de la textura por tono, hace que las líneas oscuras casi no voten y da a cada grupo un color limpio según cómo es (oscuro, gris, marrón, naranja o brillo). Después `cleanup.py` quita motas y `downsample.py` reduce a 25. `render.py` dibuja el modelo original con su textura para ver bien las partes antes de nada.
+
 Herramientas (en `mazmorra/tools/`): `voxelize.py` (modelo .glb → vóxeles), `colorize_mino.py` y `colorize_lobo.py` (pintar por partes según la posición; cada criatura necesita su reparto), `downsample.py` (reducir a 25 de alto con colores prioritarios: `downsample.py entrada.json salida.json 25 0.25 7,5`).

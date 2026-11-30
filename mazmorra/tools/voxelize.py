@@ -15,7 +15,8 @@ pitch = size[1] / H
 dims = np.ceil(size / pitch).astype(int) + 1
 # muestras muy densas de la superficie con su color de textura
 area = mesh.area; n = int(area / (pitch * pitch) * 40)
-pts, fi = trimesh.sample.sample_surface(mesh, n)
+np.random.seed(1)
+pts, fi = trimesh.sample.sample_surface(mesh, n, seed=1)
 mat = mesh.visual.material
 tex = getattr(mat, 'baseColorTexture', None) or getattr(mat, 'image', None)
 fac = np.array(getattr(mat, 'baseColorFactor', None) if getattr(mat, 'baseColorFactor', None) is not None else [255, 255, 255, 255], float)
@@ -33,6 +34,38 @@ key = (idx[:, 2] * dims[1] + idx[:, 1]) * dims[0] + idx[:, 0]
 cols = np.asarray(cols)[:, :3].astype(float)
 order = np.argsort(key); key = key[order]; cols = cols[order]
 uk, start = np.unique(key, return_index=True)
+if 'clusters' in opt:   # agrupa los colores de la textura y, en cada cubito, se queda con el grupo que más se repite
+    K = int(opt['clusters']); rng = np.random.default_rng(1)
+    # rasgos: claridad (poco peso) y tono independiente de la claridad (mucho peso): así separa marrón de gris
+    Rr, Gg, Bb = (cols / 255.0).T; L = (Rr + Gg + Bb) / 3
+    X = np.stack([L * float(opt.get('lw', .6)), (Rr - Gg) / (L + .08), ((Rr + Gg) / 2 - Bb) / (L + .08)], 1)
+    C = X[rng.choice(len(X), K, replace=False)]
+    for _ in range(25):
+        lab_ = ((X[:, None, :] - C[None]) ** 2).sum(2).argmin(1)
+        C = np.array([X[lab_ == k].mean(0) if (lab_ == k).any() else C[k] for k in range(K)])
+    lab_ = ((X[:, None, :] - C[None]) ** 2).sum(2).argmin(1)
+    Lk = np.array([L[lab_ == k].mean() if (lab_ == k).any() else 0 for k in range(K)])
+    wk = np.where(Lk < float(opt.get('dark', 0)), float(opt.get('dw', .25)), 1.0)   # los grupos muy oscuros (líneas de la textura) votan menos
+    ends = np.append(start, len(key)); vlab = np.array([(np.bincount(lab_[a:b], minlength=K) * wk).argmax() for a, b in zip(ends[:-1], ends[1:])])
+    cnt = np.bincount(vlab, minlength=K); avg = [cols[lab_ == k].mean(0) if (lab_ == k).any() else np.zeros(3) for k in range(K)]
+    print('grupos:', [('#%02x%02x%02x' % tuple(avg[k].astype(int)), int(cnt[k])) for k in range(K)])
+    def role(c):   # colores limpios según cómo es cada grupo (roles=1)
+        r, g_, b = c / 255; L = (r + g_ + b) / 3; rel = (max(r, g_, b) - min(r, g_, b)) / (max(r, g_, b) + .01)   # tono en proporción a la claridad
+        if L < .1: return opt.get('oscuro', '#3e2a30')
+        if L > .45 and rel > .35: return opt.get('brillo', '#ffc84a')
+        if rel > .55 and r > g_ * 1.4: return opt.get('naranja', '#e0702a')
+        if rel < .2: return opt.get('gris', '#9a98aa')
+        return opt.get('marron', '#7a5038')
+    newc = [role(avg[k]) if 'roles' in opt else opt['c%d' % k] if 'c%d' % k in opt else '#%02x%02x%02x' % tuple(avg[k].astype(int)) for k in range(K)]
+    print('colores:', newc)
+    grid = np.zeros(int(dims.prod()), np.uint8); grid[uk] = vlab + 1
+    rle = []; prev = int(grid[0]); cnt_ = 0
+    for v in grid.tolist():
+        if v == prev and cnt_ < 65535: cnt_ += 1
+        else: rle += [prev, cnt_]; prev = v; cnt_ = 1
+    rle += [prev, cnt_]
+    json.dump({'W': int(dims[0]), 'H': int(dims[1]), 'D': int(dims[2]), 'pal': newc, 'rle': rle}, open(out, 'w'))
+    print('dimensiones', dims.tolist()); sys.exit(0)
 mean = np.add.reduceat(cols, start) / np.diff(np.append(start, len(key)))[:, None]
 # suavizado: cada cubito se mezcla con sus vecinos (quita el ruido de texturas de pelo)
 if 'smooth' in opt:
