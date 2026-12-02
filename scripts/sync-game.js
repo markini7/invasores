@@ -41,7 +41,12 @@ function buildMazmorra() {
   if (!fs.existsSync(src2)) return;
   const head = '<meta name="apple-mobile-web-app-title" content="Mazmorra">\n' +
     '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n' +
-    '<meta name="theme-color" content="#120e18">\n';
+    '<meta name="theme-color" content="#120e18">\n' +
+    // icono de la app (al añadirla a la pantalla de inicio) y de la pestaña
+    '<link rel="apple-touch-icon" href="icon-180.png">\n' +
+    '<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">\n' +
+    '<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">\n' +
+    '<link rel="manifest" href="manifest.webmanifest">\n';
   // número de versión: v0.N, donde N es el siguiente cambio de la carpeta mazmorra/ en git
   let ver = 'v0.dev';
   try { ver = 'v0.' + (parseInt(require('child_process').execSync('git rev-list --count HEAD -- mazmorra', { cwd: path.join(__dirname, '..') }).toString(), 10) + 1); } catch (e) {}
@@ -51,6 +56,12 @@ function buildMazmorra() {
   const dst = path.join(dir, 'index.html');
   const prev = fs.existsSync(dst) ? fs.readFileSync(dst, 'utf8') : '';
   if (prev !== out) fs.writeFileSync(dst, out);
+  // iconos de la app y manifest (mazmorra/icons/ → docs/mazmorra/)
+  const iconDir = path.join(__dirname, '..', 'mazmorra', 'icons');
+  if (fs.existsSync(iconDir)) for (const f of fs.readdirSync(iconDir)) {
+    const a = fs.readFileSync(path.join(iconDir, f)), b = path.join(dir, f);
+    if (!fs.existsSync(b) || !fs.readFileSync(b).equals(a)) fs.writeFileSync(b, a);
+  }
   // laboratorio de dados: el mismo juego con mazmorra/lab.js al final
   const labSrc = path.join(__dirname, '..', 'mazmorra', 'lab.js');
   if (fs.existsSync(labSrc)) {
