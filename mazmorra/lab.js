@@ -70,7 +70,7 @@
   }
   MODEL_DEFS.lobo_mano = [27, 30, 26, mLoboMano];
   EN.lab_lobom = { n: 'Lobo a mano', spr: 'lobo_mano', vs: .068, hp: 99, f: ['a3', 'a4', 'b3', 'a2b2', 'a3', 'a5'] };
-  window.LAB_EN = ['lab_mino', 'lab_lobop', 'lab_lobom'];
+  window.LAB_EN = ['lab1', 'lab2'];
   const css = document.createElement('style');
   css.textContent = `#labp{position:fixed;left:0;right:0;top:0;z-index:90;background:#2a1f10;box-shadow:0 3px 0 #000;padding:calc(env(safe-area-inset-top) + 6px) 10px 8px;font-size:7px;line-height:1.6;color:#f8d84a;display:flex;flex-direction:column;gap:5px}
   #labp .r{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:#e8e0f0}
@@ -81,8 +81,8 @@
   const panel = document.createElement('div'); panel.id = 'labp'; document.body.appendChild(panel);
   const b = (txt, on, fn) => `<button class="${on ? 'on' : ''}" onclick="${fn}">${txt}</button>`;
   function draw() {
-    panel.innerHTML = `<div>LABORATORIO · hombre lobo modelado a mano</div>
-      <div class="r">${b('Otra vez', false, 'LAB.again()')}${b('Basilisco', false, 'LAB.card(0)')}${b('Minotauro', false, 'LAB.card(1)')}${b('Lobo', false, 'LAB.card(2)')}${b('Lobo textura', false, 'LAB.card(3)')}${b('Lobo a mano', false, 'LAB.card(4)')}</div>`;
+    panel.innerHTML = `<div>LABORATORIO · tapetes</div>
+      <div class="r">${b('Otra vez', false, 'LAB.again()')}${b('Sin tapete', !MAT, 'LAB.mat(null)')}${b('Runas', MAT === 'runas', "LAB.mat('runas')")}${b('Cuero', MAT === 'cuero', "LAB.mat('cuero')")}${b('Piedra', MAT === 'piedra', "LAB.mat('piedra')")}</div>`;
   }
   function refresh() { for (const k in texCache) delete texCache[k]; draw(); if (C) cRender(); }
   function start() {
@@ -92,6 +92,7 @@
   }
   const CARD = VERS.map(([k, d, n, vs, sc]) => ({ id: 'lab' + k, num: 97, m: 'hd_' + k, k: (k === 'basi' ? Math.hypot(18, 12) / Math.hypot(d.W, d.D) : 23 / d.H) * sc, n, r: 2, d: '' }));
   CARD.push({ id: 'lablm', num: 96, m: 'lobo_mano', k: 23 / 30 * 1.2, n: 'Hombre lobo', r: 2, d: '' });
-  window.LAB = { again: () => start(), card: i => { modal(`<div class="c" style="display:flex;flex-direction:column;align-items:center;gap:10px">${cardHTML(CARD[i], true)}<p class="t">Desliza el dedo sobre la carta para girarla.</p></div>`); cardDrag(document.querySelector('.modal')); } };
+  MAT = 'runas';
+  window.LAB = { mat: k => { MAT = k; Scene.bg = null; draw(); }, again: () => start(), card: i => { modal(`<div class="c" style="display:flex;flex-direction:column;align-items:center;gap:10px">${cardHTML(CARD[i], true)}<p class="t">Desliza el dedo sobre la carta para girarla.</p></div>`); cardDrag(document.querySelector('.modal')); } };
   draw(); start();
 })();
