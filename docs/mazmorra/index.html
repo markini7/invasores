@@ -386,7 +386,7 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 const clone = o => JSON.parse(JSON.stringify(o));
 const $ = s => document.querySelector(s);
 const SK = 'mazmorra_run', BK = 'mazmorra_best';
-const VERSION = 'v0.75'; // la pone scripts/sync-game.js al publicar
+const VERSION = 'v0.76'; // la pone scripts/sync-game.js al publicar
 
 // ---------------------------------------------------------- pixel art
 const PAL = { k: '#1a1020', w: '#f4f0e8', g: '#9a9aac', G: '#55556a', r: '#e04848', R: '#8a2030', o: '#f08a2a', y: '#f8d84a', Y: '#b8882a', b: '#4a8ae8', B: '#24407a', c: '#7ae0f4', e: '#5ad05a', E: '#24742e', p: '#b070e0', P: '#5e3090', s: '#f2b890', S: '#b87050', n: '#9a6430', N: '#4e2c18', m: '#ee90cc' };
@@ -823,12 +823,106 @@ const THEMES_M1 = [
 // Oscuros y casi lisos en el centro para que los dados se lean; el detalle va en el borde, la franja del medio y las esquinas.
 // tex(x, z, borde, esquina, lado) -> [claridad, 'tu' | 'en' | 'borde']
 let MAT = null;   // tapete elegido (null = sin tapete)
+// runas del Futhark antiguo como trazos en una rejilla de 5x7 (fehu, uruz, thurisaz, ansuz, raido, kenaz, gebo, hagalaz,
+// naudiz, isa, tiwaz, berkano, algiz, sowilo, othala, dagaz)
+const RUNE_SEGS = [
+  [[[1, 0], [1, 6]], [[1, 2], [3, 0]], [[1, 4], [3, 2]]], [[[1, 6], [1, 0], [3, 2], [3, 6]]], [[[1, 0], [1, 6]], [[1, 2], [3, 3], [1, 4]]],
+  [[[1, 0], [1, 6]], [[1, 0], [3, 2]], [[1, 2], [3, 4]]], [[[1, 6], [1, 0], [3, 1], [1, 3], [3, 6]]], [[[3, 0], [1, 3], [3, 6]]],
+  [[[0, 0], [4, 6]], [[4, 0], [0, 6]]], [[[0, 0], [0, 6]], [[4, 0], [4, 6]], [[0, 2], [4, 4]]], [[[2, 0], [2, 6]], [[1, 2], [3, 4]]],
+  [[[2, 0], [2, 6]]], [[[2, 0], [2, 6]], [[0, 2], [2, 0], [4, 2]]], [[[1, 0], [1, 6]], [[1, 0], [3, 1], [1, 3], [3, 5], [1, 6]]],
+  [[[2, 0], [2, 6]], [[0, 0], [2, 3], [4, 0]]], [[[3, 0], [1, 2], [3, 4], [1, 6]]], [[[0, 6], [4, 2], [2, 0], [0, 2], [4, 6]]],
+  [[[0, 0], [0, 6]], [[4, 0], [4, 6]], [[0, 0], [4, 6]], [[4, 0], [0, 6]]],
+];
+const RUNES = RUNE_SEGS.map(segs => {
+  const g = Array.from({ length: 7 }, () => new Array(5).fill(0));
+  for (const line of segs) for (let i = 0; i < line.length - 1; i++) {
+    const [a, b] = [line[i], line[i + 1]], n = 12;
+    for (let k = 0; k <= n; k++) { const x = Math.round(a[0] + (b[0] - a[0]) * k / n), y = Math.round(a[1] + (b[1] - a[1]) * k / n); g[y][x] = 1; }
+  }
+  return g;
+});
+// ¿hay runa en este punto del borde? t: posición a lo largo del borde, w: distancia al filo, band: ancho de la franja
+function runeAt(t, w, band) {
+  const pad = band * .16, h = band - 2 * pad, gw = h * 5 / 7, cell = gw * 1.7;
+  const gi = Math.floor(t / cell), lx = (t - gi * cell) / gw, ly = (w - pad) / h;
+  if (lx < 0 || lx >= 1 || ly < 0 || ly >= 1) return -1;
+  const r = RUNES[Math.floor(hash2(gi, 77) * RUNES.length)];
+  return r[Math.floor(ly * 7)][Math.floor(lx * 5)] ? gi : -1;
+}
+const glow = (hex, k) => { const [r, g, b] = hexRGB(hex); return pack(Math.min(255, r * k) | 0, Math.min(255, g * k) | 0, Math.min(255, b * k) | 0); };
 const MATS = {
+  arcano: { n: 'Runas arcanas',
+    tu: rampOf(['#04040c', '#0a0a1e', '#121234', '#1c1c4a', '#2a2a66', '#3c3c88']),
+    en: rampOf(['#0a0306', '#1c0810', '#300e1a', '#461426', '#601c34', '#7e2644']),
+    borde: rampOf(['#06060a', '#121218', '#1e1e28', '#2c2c3a', '#3e3e50', '#56566e']),
+    tex(g) {
+      const band = .42;
+      if (g.bd < band) {
+        if (g.bd < .04 || g.bd > band - .04) return [.85, 'borde'];
+        const gi = runeAt(g.t, g.bd, band);
+        if (gi >= 0) { const k = .7 + .3 * Math.sin(g.time * 2.4 + gi * 1.7); return [1, 'borde', glow(g.lado === 'tu' ? '#7ae0ff' : '#ff5a9a', k)]; }
+        return [.45, 'borde'];
+      }
+      const cx = g.x, cz = g.lado === 'tu' ? g.z - 1.6 : g.z + 1.9, rr = Math.hypot(cx, cz * 1.3);   // círculo mágico en cada mitad
+      if (Math.abs(rr - 1.55) < .035 || Math.abs(rr - 1.35) < .02) return [1, g.lado, glow(g.lado === 'tu' ? '#3a6aff' : '#c02a5a', .55 + .15 * Math.sin(g.time * 1.5))];
+      return [.42 + (((g.x * 14 | 0) + (g.z * 14 | 0)) & 1) * .04, g.lado];
+    } },
+  fuego: { n: 'Brasas',
+    tu: rampOf(['#060302', '#120806', '#20100a', '#2e1a10', '#3e2416', '#52301c']),
+    en: rampOf(['#0a0202', '#1c0604', '#300a06', '#46100a', '#5e180e', '#7a2214']),
+    borde: rampOf(['#0a0402', '#1e0c04', '#3a1808', '#5e280c', '#8a3c10', '#b85414']),
+    tex(g) {
+      const fh = .22 + .1 * Math.sin(g.t * 7 + g.time * 5) + .07 * Math.sin(g.t * 17 - g.time * 9) + hash2(g.t * 30 | 0, (g.time * 8) | 0) * .05;
+      if (g.bd < fh) { const k = 1 - g.bd / fh; return [1, 'borde', glow(k > .6 ? '#ffe070' : k > .3 ? '#ff9a2a' : '#d04010', .8 + .2 * k)]; }
+      const cx = g.x * 5 | 0, cz = g.z * 5 | 0, hh = hash2(cx, cz);
+      if (hh > .985) { const on = Math.sin(g.time * 3 + hh * 40) > .2; if (on) return [1, g.lado, glow('#ff8a2a', .7)]; }     // chispas
+      return [.42 + hash2(g.x * 8 | 0, g.z * 8 | 0) * .1, g.lado];
+    } },
+  bosque: { n: 'Bosque',
+    tu: rampOf(['#030602', '#081206', '#0e1e0c', '#162c12', '#203c1a', '#2e5224']),
+    en: rampOf(['#080402', '#160c06', '#26140a', '#381e10', '#4c2a16', '#64381e']),
+    borde: rampOf(['#040802', '#0c1806', '#18300c', '#264c14', '#36681e', '#4e8a2c']),
+    tex(g) {
+      if (g.esq) return [1, 'borde', glow(hash2(g.x * 3 | 0, g.z * 3 | 0) > .5 ? '#ff7ab4' : '#ffe060', .75)];   // flores
+      if (g.bd < .4) {
+        const wv = .2 + .08 * Math.sin(g.t * 6);
+        if (Math.abs(g.bd - wv) < .04) return [1, 'borde', glow('#3e7a26', .85)];                // tallo de la enredadera
+        const lt = g.t * 6 / (2 * Math.PI) - Math.floor(g.t * 6 / (2 * Math.PI));
+        const lw = wv + (lt < .5 ? .08 : -.08);
+        if (Math.hypot((lt - (lt < .5 ? .25 : .75)) * 1.1, (g.bd - lw) * 2.4) < .12) return [1, 'borde', glow(hash2(Math.floor(g.t * 6 / (2 * Math.PI) * 2), 3) > .5 ? '#6ab844' : '#4e9a34', .8)];   // hojas
+        return [.3, g.lado];
+      }
+      return [.38 + hash2(g.x * 9 | 0, g.z * 9 | 0) * .14, g.lado];                            // musgo
+    } },
+  hielo: { n: 'Escarcha',
+    tu: rampOf(['#02040a', '#060c1a', '#0c162c', '#142240', '#1e3258', '#2c4874']),
+    en: rampOf(['#06040c', '#100a1e', '#1a1232', '#261a48', '#342460', '#46307c']),
+    borde: rampOf(['#0a1420', '#1a3044', '#2e5068', '#4a7a94', '#78aec4', '#c0e8f4']),
+    tex(g) {
+      const jag = .2 + hash2(g.t * 9 | 0, 5) * .14;
+      if (g.bd < jag) {
+        if (hash2(g.t * 30 | 0, g.bd * 30 | 0) > .97 && Math.sin(g.time * 4 + g.t * 13) > .6) return [1, 'borde', glow('#ffffff', 1)];   // destellos
+        return [.55 + (1 - g.bd / jag) * .4, 'borde'];
+      }
+      const c1 = Math.abs((g.x * .9 + g.z * .5) % 1.3) < .015, c2 = Math.abs((g.x * -.6 + g.z * .8) % 1.7) < .015;   // grietas
+      if (c1 || c2) return [.62, g.lado];
+      return [.42 + hash2(g.x * 7 | 0, g.z * 7 | 0) * .06, g.lado];
+    } },
+  abismo: { n: 'Abismo',
+    tu: rampOf(['#030208', '#08041a', '#100828', '#1a0c3a', '#24124e', '#321a66']),
+    en: rampOf(['#080204', '#18040c', '#280814', '#3a0c1e', '#4e122a', '#661a38']),
+    borde: rampOf(['#06020c', '#140622', '#240c3c', '#38125a', '#501a80', '#7028b0']),
+    tex(g) {
+      if (g.bd < .3) { const k = 1 - g.bd / .3; return [1, 'borde', glow(g.lado === 'tu' ? '#9a5aff' : '#ff4a8a', (.25 + .75 * k * k) * (.85 + .15 * Math.sin(g.time * 2 + g.t * 3)))]; }
+      const cx = g.x * 7 | 0, cz = g.z * 7 | 0, hh = hash2(cx, cz);
+      if (hh > .975) { const tw = .5 + .5 * Math.sin(g.time * 2.5 + hh * 60); return [1, g.lado, glow(hh > .993 ? '#fff4c0' : '#c8b8ff', .35 + .6 * tw)]; }   // estrellas
+      return [.3 + hash2(g.x * 3 | 0, g.z * 3 | 0) * .1, g.lado];
+    } },
   runas: { n: 'Tela con runas',
     tu: rampOf(['#05050b', '#0c0c1a', '#15152b', '#20203f', '#2e2e58', '#404076']),
     en: rampOf(['#080304', '#18070a', '#2a0c10', '#401218', '#5a1a22', '#78242c']),
     borde: rampOf(['#1a1206', '#3a2a0e', '#5e4416', '#8a6420', '#b88a30', '#e8c050']),
-    tex(x, z, bd, esq, lado) {
+    tex({ x, z, bd, esq, lado }) {
       if (bd < .1) return [.95 + hash2(x * 20 | 0, z * 20 | 0) * .05, 'borde'];
       if (bd < .17) return [.3, lado];
       if (esq && hash2(x * 9 | 0, z * 9 | 0) > .5) return [.8, 'borde'];                    // runas
@@ -838,7 +932,7 @@ const MATS = {
     tu: rampOf(['#0a0604', '#1c1008', '#2e1c0e', '#432a16', '#5c3c20', '#7a522c']),
     en: rampOf(['#0a0404', '#1e0a08', '#32120e', '#4a1c16', '#64281e', '#843628']),
     borde: rampOf(['#100a06', '#2a1a0e', '#4a3220', '#7a5a38', '#b08a5a', '#e0c08a']),
-    tex(x, z, bd, esq, lado) {
+    tex({ x, z, bd, esq, lado }) {
       if (bd < .12) return [.55 + hash2(x * 16 | 0, z * 16 | 0) * .06, lado];
       if (bd < .17) return (((x + z) * 11 | 0) & 1) ? [.9, 'borde'] : [.3, lado];             // costura
       return [.6 + hash2(x * 7 | 0, z * 7 | 0) * .06, lado];
@@ -847,7 +941,7 @@ const MATS = {
     tu: rampOf(['#060608', '#121218', '#1e1e28', '#2c2c38', '#3e3e4c', '#565666']),
     en: rampOf(['#080506', '#181012', '#2a1a1e', '#3c262a', '#52343a', '#6c454c']),
     borde: rampOf(['#08080a', '#16161c', '#2a2a34', '#44444e', '#62626e', '#8a8a96']),
-    tex(x, z, bd, esq, lado) {
+    tex({ x, z, bd, esq, lado }) {
       if (bd < .07) return [.9, 'borde'];
       if (bd < .12) return [.25, lado];                                                     // ranura tallada
       if (esq) return [.85, 'borde'];
@@ -891,7 +985,8 @@ function renderRoom(s, cam, theme, room, time) {
           const bd = Math.min(px - m.x0, m.x1 - px, pz - m.z0, Math.abs(pz - m.split) - .04);      // borde de fuera y franja del medio
           const ex = Math.min(px - m.x0, m.x1 - px), ez = Math.min(pz - m.z0, Math.abs(pz - m.split));
           const esq = ex > .25 && ex < .75 && ez > .25 && ez < .75 && Math.abs(Math.hypot(ex - .5, ez - .5) - .18) < .07;   // adorno en las esquinas
-          const r2 = st.tex(px, pz, bd, esq, lado); tex = r2[0]; ramp = st[r2[1]]; break;
+          const dxe = Math.min(px - m.x0, m.x1 - px), dze = Math.min(pz - m.z0, Math.abs(pz - m.split));
+          const r2 = st.tex({ x: px, z: pz, bd, esq, lado, t: dxe < dze ? pz : px, time }); tex = r2[0]; ramp = st[r2[1]]; if (r2[2]) direct = r2[2]; break;
         }
       }
       else if (mat === 2) { const fz = pz / 1.3 - Math.floor(pz / 1.3); if (fz < .28) { tex = plankTex(px * .3, pz, 1) * .9; ramp = theme.wood; } else tex = .3 + hash2(Math.floor(px * 3), Math.floor(pz * 3)) * .1; }

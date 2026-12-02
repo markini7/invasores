@@ -76,13 +76,13 @@
   #labp .r{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:#e8e0f0}
   #labp button{font:inherit;font-size:8px;padding:5px 8px;background:#3a2e4a;color:#f4f0e8;border:none;box-shadow:0 0 0 2px #000;cursor:pointer}
   #labp button.on{background:#f8d84a;color:#000}
-  #app{padding-top:calc(env(safe-area-inset-top) + 92px)!important}`;
+  #app{padding-top:calc(env(safe-area-inset-top) + 118px)!important}`;
   document.head.appendChild(css);
   const panel = document.createElement('div'); panel.id = 'labp'; document.body.appendChild(panel);
   const b = (txt, on, fn) => `<button class="${on ? 'on' : ''}" onclick="${fn}">${txt}</button>`;
   function draw() {
     panel.innerHTML = `<div>LABORATORIO · tapetes</div>
-      <div class="r">${b('Otra vez', false, 'LAB.again()')}${b('Sin tapete', !MAT, 'LAB.mat(null)')}${b('Runas', MAT === 'runas', "LAB.mat('runas')")}${b('Cuero', MAT === 'cuero', "LAB.mat('cuero')")}${b('Piedra', MAT === 'piedra', "LAB.mat('piedra')")}</div>`;
+      <div class="r">${b('Otra vez', false, 'LAB.again()')}${b('Ninguno', !MAT, 'LAB.mat(null)')}${['arcano', 'fuego', 'bosque', 'hielo', 'abismo', 'runas', 'cuero', 'piedra'].map(k => b(MATS[k].n, MAT === k, "LAB.mat('" + k + "')")).join('')}</div>`;
   }
   function refresh() { for (const k in texCache) delete texCache[k]; draw(); if (C) cRender(); }
   function start() {
@@ -92,7 +92,7 @@
   }
   const CARD = VERS.map(([k, d, n, vs, sc]) => ({ id: 'lab' + k, num: 97, m: 'hd_' + k, k: (k === 'basi' ? Math.hypot(18, 12) / Math.hypot(d.W, d.D) : 23 / d.H) * sc, n, r: 2, d: '' }));
   CARD.push({ id: 'lablm', num: 96, m: 'lobo_mano', k: 23 / 30 * 1.2, n: 'Hombre lobo', r: 2, d: '' });
-  MAT = 'runas';
+  MAT = 'arcano';
   window.LAB = { mat: k => { MAT = k; Scene.bg = null; draw(); }, again: () => start(), card: i => { modal(`<div class="c" style="display:flex;flex-direction:column;align-items:center;gap:10px">${cardHTML(CARD[i], true)}<p class="t">Desliza el dedo sobre la carta para girarla.</p></div>`); cardDrag(document.querySelector('.modal')); } };
   draw(); start();
 })();
