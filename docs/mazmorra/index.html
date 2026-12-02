@@ -102,7 +102,7 @@ button.fc:active{transform:scale(.9)}
 .toast.long{white-space:normal;font-size:10px;line-height:1.6;text-align:center;width:84vw;text-shadow:2px 2px 0 #7a2030;background:#000c;padding:10px 12px;box-shadow:0 0 0 2px #000;animation-duration:2.2s}
 .fc{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 @keyframes pop{0%{transform:translate(-50%,-50%) scale(.6)}20%{transform:translate(-50%,-50%) scale(1.15)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-90%)}}
-.modal{position:fixed;inset:0;background:#000c;z-index:70;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{position:fixed;inset:0;background:#000c;z-index:70;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 20px)}
 .modal .panel{max-width:420px;width:100%;display:flex;flex-direction:column;gap:12px}
 .help p{font-size:8px;line-height:2.1;color:var(--dim);margin:0}
 .help b{color:var(--txt);font-weight:normal}
@@ -362,6 +362,9 @@ canvas.px3d{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
 .bc-h{display:flex;align-items:center;gap:10px}
 .bc-h small{font-size:7px;line-height:1.5}
 .fc.ghost{opacity:.4}
+#splash{position:fixed;inset:0;z-index:200;background:#151210;display:flex;align-items:center;justify-content:center;transition:opacity .8s;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#splash img{width:min(92vw,440px);height:auto;image-rendering:auto}
+#splash.out{opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
@@ -383,7 +386,7 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 const clone = o => JSON.parse(JSON.stringify(o));
 const $ = s => document.querySelector(s);
 const SK = 'mazmorra_run', BK = 'mazmorra_best';
-const VERSION = 'v0.72'; // la pone scripts/sync-game.js al publicar
+const VERSION = 'v0.73'; // la pone scripts/sync-game.js al publicar
 
 // ---------------------------------------------------------- pixel art
 const PAL = { k: '#1a1020', w: '#f4f0e8', g: '#9a9aac', G: '#55556a', r: '#e04848', R: '#8a2030', o: '#f08a2a', y: '#f8d84a', Y: '#b8882a', b: '#4a8ae8', B: '#24407a', c: '#7ae0f4', e: '#5ad05a', E: '#24742e', p: '#b070e0', P: '#5e3090', s: '#f2b890', S: '#b87050', n: '#9a6430', N: '#4e2c18', m: '#ee90cc' };
@@ -2663,6 +2666,13 @@ function incoming() {
 
 // ---------------------------------------------------------- tutorial paso a paso y pistas
 // Un bocadillo con una flecha señala UNA cosa con una frase corta.
+// zonas que tapa el móvil arriba (notch, isla) y abajo (barra de inicio)
+function safeInsets() {
+  let pr = safeInsets.el;
+  if (!pr) { pr = safeInsets.el = document.createElement('div'); pr.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)'; document.body.appendChild(pr); }
+  const cs = getComputedStyle(pr);
+  return { top: parseFloat(cs.paddingTop) || 0, bottom: parseFloat(cs.paddingBottom) || 0 };
+}
 const Coach = {
   draw() {
     const old = document.getElementById('coach'); if (old) old.remove();
@@ -2684,8 +2694,12 @@ const Coach = {
     el.classList.add('coach-hl');
     const r = el.getBoundingClientRect(), bh = b.offsetHeight, cx = r.left + r.width / 2;
     const left = Math.max(12, Math.min(vw - bw - 12, cx - bw / 2));
-    const above = !st.dy && r.top - bh - 14 > 8;
-    b.style.left = left + 'px'; b.style.top = (above ? r.top - bh - 12 : r.bottom + 12 + (st.dy || 0)) + 'px';
+    const si = safeInsets(), minTop = si.top + 8, maxBot = window.innerHeight - si.bottom - 8;
+    let above = !st.dy && r.top - bh - 14 > minTop;
+    if (!above && r.bottom + 12 + bh > maxBot && r.top - bh - 14 > minTop - 40) above = true;   // si abajo no cabe, mejor arriba
+    let top = above ? r.top - bh - 12 : r.bottom + 12 + (st.dy || 0);
+    top = Math.max(minTop, Math.min(maxBot - bh, top));
+    b.style.left = left + 'px'; b.style.top = top + 'px';
     b.classList.add(above ? 'up' : 'down'); b.style.setProperty('--ax', (cx - left) + 'px');
   },
 };
@@ -2788,7 +2802,8 @@ function showTip(el, html) {
   t.className = 'ftip'; t.innerHTML = html; document.body.appendChild(t);
   const vw = window.innerWidth, w = Math.min(230, vw - 24); t.style.width = w + 'px';
   t.style.left = Math.max(12, Math.min(vw - w - 12, r.left + r.width / 2 - w / 2)) + 'px';
-  const top = r.top - t.offsetHeight - 8; t.style.top = (top > 8 ? top : r.bottom + 8) + 'px';
+  const si = safeInsets(), top = r.top - t.offsetHeight - 8;
+  t.style.top = Math.min(window.innerHeight - si.bottom - t.offsetHeight - 8, top > si.top + 8 ? top : r.bottom + 8) + 'px';
 }
 // tocar fuera la cierra; mantener pulsada una cara la enseña mientras no sueltes
 document.addEventListener('pointerdown', e => {
@@ -3883,6 +3898,19 @@ new MutationObserver(() => {
   app.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'steps(5)' });
 }).observe(app, { childList: true });
 title();
+// pantalla de inicio con el logo de M² Games: se ve un momento, se difumina y aparece el menú (tocar la salta)
+(function splash() {
+  const qs = location.search;
+  if (/lab\.html$/.test(location.pathname) || (navigator.webdriver && !/splash/.test(qs))) return;
+  const d = document.createElement('div'); d.id = 'splash';
+  const img = new Image(); img.alt = 'M² Games presenta';
+  let gone = false; const out = () => { if (gone) return; gone = true; d.classList.add('out'); setTimeout(() => d.remove(), 900); };
+  img.onload = () => setTimeout(out, 1900);
+  img.onerror = () => d.remove();
+  img.src = 'splash.jpg';
+  d.appendChild(img); d.onclick = out; document.body.appendChild(d);
+  setTimeout(() => { if (!img.complete) d.remove(); }, 2500);
+})();
 </script>
 </body>
 </html>
