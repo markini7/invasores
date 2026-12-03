@@ -76,13 +76,13 @@
   #labp .r{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:#e8e0f0}
   #labp button{font:inherit;font-size:8px;padding:5px 8px;background:#3a2e4a;color:#f4f0e8;border:none;box-shadow:0 0 0 2px #000;cursor:pointer}
   #labp button.on{background:#f8d84a;color:#000}
-  #app{padding-top:calc(env(safe-area-inset-top) + 118px)!important}`;
+  #app{padding-top:calc(env(safe-area-inset-top) + 92px)!important}`;
   document.head.appendChild(css);
   const panel = document.createElement('div'); panel.id = 'labp'; document.body.appendChild(panel);
   const b = (txt, on, fn) => `<button class="${on ? 'on' : ''}" onclick="${fn}">${txt}</button>`;
   function draw() {
     panel.innerHTML = `<div>LABORATORIO · tapetes</div>
-      <div class="r">${b('Otra vez', false, 'LAB.again()')}${b('Ninguno', !MAT, 'LAB.mat(null)')}${['arcano', 'fuego', 'bosque', 'hielo', 'abismo', 'runas', 'cuero', 'piedra'].map(k => b(MATS[k].n, MAT === k, "LAB.mat('" + k + "')")).join('')}</div>`;
+      <div class="r">${b('Otra vez', false, 'LAB.again()')}${b('Ninguno', !MAT, 'LAB.mat(null)')}${['arcano', 'fuego', 'hielo', 'abismo', 'runas', 'cuero', 'piedra'].map(k => b(MATS[k].n, MAT === k, "LAB.mat('" + k + "')")).join('')}</div>`;
   }
   function refresh() { for (const k in texCache) delete texCache[k]; draw(); if (C) cRender(); }
   function start() {

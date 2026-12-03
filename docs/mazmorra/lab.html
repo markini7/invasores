@@ -386,7 +386,7 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 const clone = o => JSON.parse(JSON.stringify(o));
 const $ = s => document.querySelector(s);
 const SK = 'mazmorra_run', BK = 'mazmorra_best';
-const VERSION = 'v0.76'; // la pone scripts/sync-game.js al publicar
+const VERSION = 'v0.77'; // la pone scripts/sync-game.js al publicar
 
 // ---------------------------------------------------------- pixel art
 const PAL = { k: '#1a1020', w: '#f4f0e8', g: '#9a9aac', G: '#55556a', r: '#e04848', R: '#8a2030', o: '#f08a2a', y: '#f8d84a', Y: '#b8882a', b: '#4a8ae8', B: '#24407a', c: '#7ae0f4', e: '#5ad05a', E: '#24742e', p: '#b070e0', P: '#5e3090', s: '#f2b890', S: '#b87050', n: '#9a6430', N: '#4e2c18', m: '#ee90cc' };
@@ -843,11 +843,30 @@ const RUNES = RUNE_SEGS.map(segs => {
 });
 // ¿hay runa en este punto del borde? t: posición a lo largo del borde, w: distancia al filo, band: ancho de la franja
 function runeAt(t, w, band) {
-  const pad = band * .16, h = band - 2 * pad, gw = h * 5 / 7, cell = gw * 1.7;
+  const pad = band * .18, h = band - 2 * pad, gw = h * 5 / 7, cell = gw * 1.45;
   const gi = Math.floor(t / cell), lx = (t - gi * cell) / gw, ly = (w - pad) / h;
   if (lx < 0 || lx >= 1 || ly < 0 || ly >= 1) return -1;
-  const r = RUNES[Math.floor(hash2(gi, 77) * RUNES.length)];
-  return r[Math.floor(ly * 7)][Math.floor(lx * 5)] ? gi : -1;
+  const r = RUNES[((gi % RUNES.length) + RUNES.length) % RUNES.length];
+  return r[Math.floor(ly * 7)][Math.floor(lx * 5)] ? ((gi % 1000) + 1000) % 1000 : -1;   // índice siempre positivo (-1 = sin runa)
+}
+// calcula el tapete una vez (20 puntos por unidad de suelo, 8 fotogramas de animación) y lo guarda
+const MAT_RES = 20, MAT_FR = 8, matCaches = {};
+function matCache(k, m) {
+  const key = k + '|' + m.x0 + '|' + m.z0 + '|' + m.x1 + '|' + m.z1;
+  if (matCaches[key]) return matCaches[key];
+  const st = MATS[k], W = Math.ceil((m.x1 - m.x0) * MAT_RES), H = Math.ceil((m.z1 - m.z0) * MAT_RES), N = W * H;
+  const c = { x0: m.x0, z0: m.z0, W, H, tv: new Uint8Array(N * MAT_FR), ri: new Uint8Array(N * MAT_FR), em: new Uint32Array(N * MAT_FR), ramps: [null, st.tu, st.en, st.borde] };
+  const RI = { tu: 1, en: 2, borde: 3 };
+  for (let f = 0; f < MAT_FR; f++) for (let iz = 0; iz < H; iz++) for (let ix = 0; ix < W; ix++) {
+    const px = m.x0 + (ix + .5) / MAT_RES, pz = m.z0 + (iz + .5) / MAT_RES, lado = pz > m.split ? 'tu' : 'en';
+    const bd = Math.min(px - m.x0, m.x1 - px, pz - m.z0, Math.abs(pz - m.split) - .04);
+    const ex = Math.min(px - m.x0, m.x1 - px), ez = Math.min(pz - m.z0, Math.abs(pz - m.split));
+    const esq = ex > .25 && ex < .75 && ez > .25 && ez < .75 && Math.abs(Math.hypot(ex - .5, ez - .5) - .18) < .07;
+    const r = st.tex({ x: px, z: pz, bd, esq, lado, t: ex < ez ? pz : px, time: f * .2 });
+    const i = (f * H + iz) * W + ix;
+    c.tv[i] = Math.max(0, Math.min(255, r[0] * 200)); c.ri[i] = RI[r[1]] | (r[2] ? 128 : 0); if (r[2]) c.em[i] = r[2];
+  }
+  return matCaches[key] = c;
 }
 const glow = (hex, k) => { const [r, g, b] = hexRGB(hex); return pack(Math.min(255, r * k) | 0, Math.min(255, g * k) | 0, Math.min(255, b * k) | 0); };
 const MATS = {
@@ -863,8 +882,6 @@ const MATS = {
         if (gi >= 0) { const k = .7 + .3 * Math.sin(g.time * 2.4 + gi * 1.7); return [1, 'borde', glow(g.lado === 'tu' ? '#7ae0ff' : '#ff5a9a', k)]; }
         return [.45, 'borde'];
       }
-      const cx = g.x, cz = g.lado === 'tu' ? g.z - 1.6 : g.z + 1.9, rr = Math.hypot(cx, cz * 1.3);   // círculo mágico en cada mitad
-      if (Math.abs(rr - 1.55) < .035 || Math.abs(rr - 1.35) < .02) return [1, g.lado, glow(g.lado === 'tu' ? '#3a6aff' : '#c02a5a', .55 + .15 * Math.sin(g.time * 1.5))];
       return [.42 + (((g.x * 14 | 0) + (g.z * 14 | 0)) & 1) * .04, g.lado];
     } },
   fuego: { n: 'Brasas',
@@ -877,22 +894,6 @@ const MATS = {
       const cx = g.x * 5 | 0, cz = g.z * 5 | 0, hh = hash2(cx, cz);
       if (hh > .985) { const on = Math.sin(g.time * 3 + hh * 40) > .2; if (on) return [1, g.lado, glow('#ff8a2a', .7)]; }     // chispas
       return [.42 + hash2(g.x * 8 | 0, g.z * 8 | 0) * .1, g.lado];
-    } },
-  bosque: { n: 'Bosque',
-    tu: rampOf(['#030602', '#081206', '#0e1e0c', '#162c12', '#203c1a', '#2e5224']),
-    en: rampOf(['#080402', '#160c06', '#26140a', '#381e10', '#4c2a16', '#64381e']),
-    borde: rampOf(['#040802', '#0c1806', '#18300c', '#264c14', '#36681e', '#4e8a2c']),
-    tex(g) {
-      if (g.esq) return [1, 'borde', glow(hash2(g.x * 3 | 0, g.z * 3 | 0) > .5 ? '#ff7ab4' : '#ffe060', .75)];   // flores
-      if (g.bd < .4) {
-        const wv = .2 + .08 * Math.sin(g.t * 6);
-        if (Math.abs(g.bd - wv) < .04) return [1, 'borde', glow('#3e7a26', .85)];                // tallo de la enredadera
-        const lt = g.t * 6 / (2 * Math.PI) - Math.floor(g.t * 6 / (2 * Math.PI));
-        const lw = wv + (lt < .5 ? .08 : -.08);
-        if (Math.hypot((lt - (lt < .5 ? .25 : .75)) * 1.1, (g.bd - lw) * 2.4) < .12) return [1, 'borde', glow(hash2(Math.floor(g.t * 6 / (2 * Math.PI) * 2), 3) > .5 ? '#6ab844' : '#4e9a34', .8)];   // hojas
-        return [.3, g.lado];
-      }
-      return [.38 + hash2(g.x * 9 | 0, g.z * 9 | 0) * .14, g.lado];                            // musgo
     } },
   hielo: { n: 'Escarcha',
     tu: rampOf(['#02040a', '#060c1a', '#0c162c', '#142240', '#1e3258', '#2c4874']),
@@ -979,14 +980,13 @@ function renderRoom(s, cam, theme, room, time) {
       let tex, ramp = theme.wall, direct = 0;
       if (mat === 1) {
         tex = tileTex(px, pz); ramp = theme.floor;
-        if (room.mats) for (const m of room.mats) {
-          if (px < m.x0 || px > m.x1 || pz < m.z0 || pz > m.z1) continue;
-          const st = MATS[m.k], lado = pz > m.split ? 'tu' : 'en';
-          const bd = Math.min(px - m.x0, m.x1 - px, pz - m.z0, Math.abs(pz - m.split) - .04);      // borde de fuera y franja del medio
-          const ex = Math.min(px - m.x0, m.x1 - px), ez = Math.min(pz - m.z0, Math.abs(pz - m.split));
-          const esq = ex > .25 && ex < .75 && ez > .25 && ez < .75 && Math.abs(Math.hypot(ex - .5, ez - .5) - .18) < .07;   // adorno en las esquinas
-          const dxe = Math.min(px - m.x0, m.x1 - px), dze = Math.min(pz - m.z0, Math.abs(pz - m.split));
-          const r2 = st.tex({ x: px, z: pz, bd, esq, lado, t: dxe < dze ? pz : px, time }); tex = r2[0]; ramp = st[r2[1]]; if (r2[2]) direct = r2[2]; break;
+        const mc = room.matc;
+        if (mc) {
+          const ix = ((px - mc.x0) * MAT_RES) | 0, iz = ((pz - mc.z0) * MAT_RES) | 0;
+          if (ix >= 0 && iz >= 0 && ix < mc.W && iz < mc.H) {
+            const i = ((((time * 5) | 0) % MAT_FR) * mc.H + iz) * mc.W + ix, ri = mc.ri[i];
+            if (ri) { tex = mc.tv[i] / 200; ramp = mc.ramps[ri & 3]; if (ri & 128) direct = mc.em[i]; }
+          }
         }
       }
       else if (mat === 2) { const fz = pz / 1.3 - Math.floor(pz / 1.3); if (fz < .28) { tex = plankTex(px * .3, pz, 1) * .9; ramp = theme.wood; } else tex = .3 + hash2(Math.floor(px * 3), Math.floor(pz * 3)) * .1; }
@@ -2321,7 +2321,7 @@ const Scene = {
   draw(now) {
     const s = this.s; if (!s.W || !C) return;
     const { W, H, buf } = s, cam = this.cam, t = now / 1000;
-    this.room.mats = MAT ? [{ k: MAT, x0: -this.room.CW + .05, x1: this.room.CW - .05, z0: -this.room.L + .05, z1: 9, split: -.2 }] : null;
+    this.room.matc = MAT ? matCache(MAT, { x0: -this.room.CW + .05, x1: this.room.CW - .05, z0: -this.room.L + .05, z1: 7, split: -.2 }) : null;
     if (!this.bg || now - this.bgT > 110) { renderRoom(s, cam, THEMES[run.floor], this.room, t); this.bg = buf.slice(); this.bgT = now; } else buf.set(this.bg);
     // figuras
     const figs = C.en.filter(e => e.hp > 0 || (e._fx && e._fx.die && now - e._fx.die < 600)).map(e => this.figOf(e)).concat([this.figOf('hero')]);
@@ -4134,13 +4134,13 @@ title();
   #labp .r{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:#e8e0f0}
   #labp button{font:inherit;font-size:8px;padding:5px 8px;background:#3a2e4a;color:#f4f0e8;border:none;box-shadow:0 0 0 2px #000;cursor:pointer}
   #labp button.on{background:#f8d84a;color:#000}
-  #app{padding-top:calc(env(safe-area-inset-top) + 118px)!important}`;
+  #app{padding-top:calc(env(safe-area-inset-top) + 92px)!important}`;
   document.head.appendChild(css);
   const panel = document.createElement('div'); panel.id = 'labp'; document.body.appendChild(panel);
   const b = (txt, on, fn) => `<button class="${on ? 'on' : ''}" onclick="${fn}">${txt}</button>`;
   function draw() {
     panel.innerHTML = `<div>LABORATORIO · tapetes</div>
-      <div class="r">${b('Otra vez', false, 'LAB.again()')}${b('Ninguno', !MAT, 'LAB.mat(null)')}${['arcano', 'fuego', 'bosque', 'hielo', 'abismo', 'runas', 'cuero', 'piedra'].map(k => b(MATS[k].n, MAT === k, "LAB.mat('" + k + "')")).join('')}</div>`;
+      <div class="r">${b('Otra vez', false, 'LAB.again()')}${b('Ninguno', !MAT, 'LAB.mat(null)')}${['arcano', 'fuego', 'hielo', 'abismo', 'runas', 'cuero', 'piedra'].map(k => b(MATS[k].n, MAT === k, "LAB.mat('" + k + "')")).join('')}</div>`;
   }
   function refresh() { for (const k in texCache) delete texCache[k]; draw(); if (C) cRender(); }
   function start() {
